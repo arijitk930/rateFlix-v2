@@ -43,8 +43,8 @@ export default async function handler(req, res) {
       upstreamRes.headers.get("cache-control") || "public, max-age=60"
     );
 
-    const body = await upstreamRes.buffer();
-    res.send(body);
+    const ab = await upstreamRes.arrayBuffer();
+    res.send(Buffer.from(ab));
   } catch (err) {
     res.status(500).json({
       message: "Proxy error",
