@@ -28,9 +28,15 @@ export default async function handler(req, res) {
       upstream.searchParams.set("api_key", serverKey);
     }
 
-    const proxiedMethod = req.method === "HEAD" ? "GET" : req.method;
+    if (req.method === "HEAD") {
+      res.status(200);
+      res.setHeader("content-type", "application/json");
+      res.end("{}\n");
+      return;
+    }
+
     const upstreamRes = await fetch(upstream.toString(), {
-      method: proxiedMethod,
+      method: req.method,
       headers: {
         Accept: "application/json",
       },
@@ -43,13 +49,6 @@ export default async function handler(req, res) {
       "cache-control",
       upstreamRes.headers.get("cache-control") || "public, max-age=60"
     );
-
-    if (req.method === "HEAD") {
-      res.status(200);
-      res.setHeader("content-type", "application/json");
-      res.end("{}\n");
-      return;
-    }
 
     const ab = await upstreamRes.arrayBuffer();
     res.send(Buffer.from(ab));
