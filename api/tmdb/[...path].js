@@ -45,7 +45,9 @@ export default async function handler(req, res) {
     );
 
     if (req.method === "HEAD") {
-      res.end();
+      res.status(200);
+      res.setHeader("content-type", "application/json");
+      res.end("{}\n");
       return;
     }
 
