@@ -1,7 +1,8 @@
 /* eslint-env node */
-/* global module, process */
 
-module.exports = async (req, res) => {
+/* global process */
+
+export default async function handler(req, res) {
   try {
     const pathParts = req.query.path;
     const subPath = Array.isArray(pathParts) ? pathParts.join("/") : "";
@@ -20,7 +21,9 @@ module.exports = async (req, res) => {
 
     // Ensure api_key is present, prefer server secret (guard for env-less runtimes)
     const serverKey =
-      typeof process !== "undefined" ? process.env.TMDB_API_KEY : undefined;
+      typeof process !== "undefined" && process.env
+        ? process.env.TMDB_API_KEY
+        : undefined;
     if (!upstream.searchParams.has("api_key") && serverKey) {
       upstream.searchParams.set("api_key", serverKey);
     }
@@ -48,4 +51,4 @@ module.exports = async (req, res) => {
       error: String(err && err.message ? err.message : err),
     });
   }
-};
+}
