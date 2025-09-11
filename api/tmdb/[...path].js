@@ -1,0 +1,51 @@
+/* eslint-env node */
+/* global module, process */
+
+module.exports = async (req, res) => {
+  try {
+    const pathParts = req.query.path;
+    const subPath = Array.isArray(pathParts) ? pathParts.join("/") : "";
+
+    const upstream = new URL(`https://api.themoviedb.org/3/${subPath}`);
+
+    // Copy all query params except our catch-all "path"
+    for (const [key, value] of Object.entries(req.query)) {
+      if (key === "path") continue;
+      if (Array.isArray(value)) {
+        value.forEach((v) => upstream.searchParams.append(key, v));
+      } else if (value !== undefined) {
+        upstream.searchParams.set(key, value);
+      }
+    }
+
+    // Ensure api_key is present, prefer server secret (guard for env-less runtimes)
+    const serverKey =
+      typeof process !== "undefined" ? process.env.TMDB_API_KEY : undefined;
+    if (!upstream.searchParams.has("api_key") && serverKey) {
+      upstream.searchParams.set("api_key", serverKey);
+    }
+
+    const upstreamRes = await fetch(upstream.toString(), {
+      method: req.method,
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    const contentType = upstreamRes.headers.get("content-type") || "";
+    res.status(upstreamRes.status);
+    res.setHeader("content-type", contentType);
+    res.setHeader(
+      "cache-control",
+      upstreamRes.headers.get("cache-control") || "public, max-age=60"
+    );
+
+    const body = await upstreamRes.buffer();
+    res.send(body);
+  } catch (err) {
+    res.status(500).json({
+      message: "Proxy error",
+      error: String(err && err.message ? err.message : err),
+    });
+  }
+};

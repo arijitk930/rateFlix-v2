@@ -26,7 +26,9 @@ import { MovieDetails } from "./components/MovieDetails.jsx";
 import { WatchedMoviesList } from "./components/WatchedMoviesList.jsx";
 import { WatchedSummary } from "./components/WatchedSummary.jsx"; */
 
-export const BASE_URL = "https://api.themoviedb.org/3";
+export const BASE_URL = import.meta.env.DEV
+  ? "https://api.themoviedb.org/3"
+  : "/api/tmdb";
 export const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
 const queryClient = new QueryClient();
