@@ -4,8 +4,15 @@
 
 export default async function handler(req, res) {
   try {
+    // Robustly resolve the TMDB sub-path from either the dynamic segment or the URL
     const pathParts = req.query.path;
-    const subPath = Array.isArray(pathParts) ? pathParts.join("/") : "";
+    let subPath = Array.isArray(pathParts)
+      ? pathParts.join("/")
+      : pathParts || "";
+    if (!subPath) {
+      const afterPrefix = req.url.replace(/^\/api\/tmdb\/?/, "").split("?")[0];
+      subPath = afterPrefix || "";
+    }
 
     const upstream = new URL(`https://api.themoviedb.org/3/${subPath}`);
 
