@@ -74,9 +74,6 @@ export function NavBar() {
           <NavItem to="/watchlist" onClick={() => setOpen(false)}>
             Watchlist
           </NavItem>
-          <NavItem to="/profile" onClick={() => setOpen(false)}>
-            Profile
-          </NavItem>
         </div>
       </div>
     </nav>
