@@ -10,6 +10,7 @@ function Recommendations() {
     const ids = Object.keys(watchlistMap || {});
     return ids.length ? ids[0] : null; // simple heuristic: first watchlist movie
   }, [watchlistMap]);
+  const seedMovieTitle = seedMovieId && watchlistMap?.[seedMovieId]?.title;
 
   const { recommendations, isLoading, error } = useRecommendations(seedMovieId);
   const scrollRef = useRef(null);
@@ -30,7 +31,9 @@ function Recommendations() {
     <section className="relative w-full py-8 md:py-12 px-4 md:px-16 bg-gradient-to-b from-gray-900 to-gray-800">
       <div className="md:px-16">
         <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white mb-2">
-          Because You Liked
+          {seedMovieTitle
+            ? `Because You Liked \"${seedMovieTitle}\"`
+            : "Because You Liked"}
         </h2>
         <p className="text-gray-400 mb-6 md:mb-8 text-sm md:text-base">
           Recommendations based on your watchlist
