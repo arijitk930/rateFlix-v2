@@ -15,7 +15,7 @@ export function NavBar() {
         <div className="flex items-center gap-4">
           <Logo />
         </div>
-
+        {/*Middle items */}
         <div className="hidden md:flex gap-6">
           <NavItem to="/">Home</NavItem>
           <NavItem to="/browse">Browse</NavItem>
