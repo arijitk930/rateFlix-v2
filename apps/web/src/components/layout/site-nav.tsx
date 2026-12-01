@@ -53,87 +53,92 @@ export function SiteNav() {
   return (
     <header
       style={{ viewTransitionName: "site-nav" }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-50 transition-[padding] duration-500 ease-[var(--ease-out-expo)]",
+        scrolled ? "pt-2.5" : "pt-4",
+      )}
     >
-      <nav
-        className={cn(
-          "pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full pl-5 pr-2 transition-[max-width,background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
-          "ring-foreground/10 bg-[color-mix(in_oklab,var(--card)_62%,transparent)] ring-1 backdrop-blur-2xl backdrop-saturate-150",
-          "shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_40px_-12px_rgb(0_0_0/0.45)]",
-          scrolled
-            ? "max-w-4xl bg-[color-mix(in_oklab,var(--card)_86%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_50px_-12px_rgb(0_0_0/0.6)]"
-            : "max-w-5xl",
-        )}
-      >
-        <Logo className="mr-3 shrink-0" />
-
-        <LayoutGroup>
-          <ul className="hidden items-center gap-0.5 md:flex">
-            {links.map((link) => {
-              const active = isActive(pathname, link.href);
-              return (
-                <li key={link.href} className="relative">
-                  <Link
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative z-10 block rounded-full px-3.5 py-2 text-sm transition-colors",
-                      active ? "text-background" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                  {active && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="bg-foreground absolute inset-0 rounded-full"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </LayoutGroup>
-
-        <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Search movies"
-            className="text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground flex h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors"
-          >
-            <Search className="size-4" />
-            <span className="hidden lg:inline">Search</span>
-            <kbd className="bg-foreground/[0.07] hidden rounded-md px-1.5 py-0.5 text-[11px] lg:inline">
-              ⌘K
-            </kbd>
-          </button>
-
-          {me === undefined ? (
-            <span className="bg-muted size-10 animate-pulse rounded-full" aria-hidden />
-          ) : me ? (
-            <UserMenu me={me} />
-          ) : (
-            <div className="hidden items-center gap-1 sm:flex">
-              <Link
-                href={`/login?next=${encodeURIComponent(pathname)}`}
-                className="text-muted-foreground hover:text-foreground rounded-full px-4 py-2 text-sm transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/register"
-                className="bg-foreground text-background rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:scale-[1.03]"
-              >
-                Create account
-              </Link>
-            </div>
+      {/* Same container as page content, so the pill lines up with the hero text and shelves. */}
+      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
+        <nav
+          className={cn(
+            "pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full pl-5 pr-2 transition-[background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
+            "ring-foreground/10 bg-[color-mix(in_oklab,var(--card)_62%,transparent)] ring-1 backdrop-blur-2xl backdrop-saturate-150",
+            "shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_40px_-12px_rgb(0_0_0/0.45)]",
+            scrolled &&
+              "bg-[color-mix(in_oklab,var(--card)_86%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_50px_-12px_rgb(0_0_0/0.6)]",
           )}
+        >
+          <Logo className="mr-3 shrink-0" />
 
-          <MobileMenu links={links} signedIn={Boolean(me)} pathname={pathname} />
-        </div>
-      </nav>
+          <LayoutGroup>
+            <ul className="hidden items-center gap-0.5 md:flex">
+              {links.map((link) => {
+                const active = isActive(pathname, link.href);
+                return (
+                  <li key={link.href} className="relative">
+                    <Link
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative z-10 block rounded-full px-3.5 py-2 text-sm transition-colors",
+                        active ? "text-background" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                    {active && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="bg-foreground absolute inset-0 rounded-full"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search movies"
+              className="text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground flex h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors"
+            >
+              <Search className="size-4" />
+              <span className="hidden lg:inline">Search</span>
+              <kbd className="bg-foreground/[0.07] hidden rounded-md px-1.5 py-0.5 text-[11px] lg:inline">
+                ⌘K
+              </kbd>
+            </button>
+
+            {me === undefined ? (
+              <span className="bg-muted size-10 animate-pulse rounded-full" aria-hidden />
+            ) : me ? (
+              <UserMenu me={me} />
+            ) : (
+              <div className="hidden items-center gap-1 sm:flex">
+                <Link
+                  href={`/login?next=${encodeURIComponent(pathname)}`}
+                  className="text-muted-foreground hover:text-foreground rounded-full px-4 py-2 text-sm transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  className="bg-foreground text-background rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:scale-[1.03]"
+                >
+                  Create account
+                </Link>
+              </div>
+            )}
+
+            <MobileMenu links={links} signedIn={Boolean(me)} pathname={pathname} />
+          </div>
+        </nav>
+      </div>
       <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
   );
