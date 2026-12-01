@@ -1,26 +1,321 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * RateFlix — "the screening room".
+ * Dark velvet theatre; the only loud colour is the score spectrum, which
+ * always encodes a rating (1 cool → 10 warm). Never use it as decoration.
+ */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-bricolage);
+  --font-heading: var(--font-bricolage);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Named stage colours, for the few places that need them directly. */
+  --color-velvet: var(--background);
+  --color-seat: var(--card);
+  --color-aisle: var(--border);
+
+  /* Radius by role, not one size everywhere. */
+  --radius-poster: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-3xl: 36px;
+  --radius-4xl: 44px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-cine: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Matinee (light) */
+  --background: #f6f3fc;
+  --foreground: #1a1630;
+  --card: #ffffff;
+  --card-foreground: #1a1630;
+  --popover: #ffffff;
+  --popover-foreground: #1a1630;
+  --primary: #1a1630;
+  --primary-foreground: #f6f3fc;
+  --secondary: #ece7f7;
+  --secondary-foreground: #1a1630;
+  --muted: #ece7f7;
+  --muted-foreground: #6a6488;
+  --accent: #e6e0f5;
+  --accent-foreground: #1a1630;
+  --destructive: #d43c5c;
+  --border: #ddd6ee;
+  --input: #d4cce8;
+  --ring: #8f76ff;
+  --hero-scrim: 246 243 252;
+
+  /* Score spectrum, 1 → 10. Slightly deeper in light mode for contrast. */
+  --score-1: #3f51e8;
+  --score-2: #5a55eb;
+  --score-3: #7759ee;
+  --score-4: #9a5cf0;
+  --score-5: #c25bc4;
+  --score-6: #e35485;
+  --score-7: #ec6a5a;
+  --score-8: #e8833b;
+  --score-9: #d99a2b;
+  --score-10: #c7a21c;
+
+  --chart-1: var(--score-2);
+  --chart-2: var(--score-4);
+  --chart-3: var(--score-6);
+  --chart-4: var(--score-8);
+  --chart-5: var(--score-10);
+}
+
+.dark {
+  /* Screening room (dark, default) */
+  --background: #1a1630; /* velvet */
+  --foreground: #eeeaf8; /* screen */
+  --card: #241f3f; /* seat */
+  --card-foreground: #eeeaf8;
+  --popover: #29234a;
+  --popover-foreground: #eeeaf8;
+  --primary: #eeeaf8;
+  --primary-foreground: #1a1630;
+  --secondary: #2d2750;
+  --secondary-foreground: #eeeaf8;
+  --muted: #2d2750;
+  --muted-foreground: #9d97ba; /* usher */
+  --accent: #332c5a;
+  --accent-foreground: #eeeaf8;
+  --destructive: #ff6b88;
+  --border: #383159; /* aisle */
+  --input: #433b69;
+  --ring: #b57bff;
+  --hero-scrim: 26 22 48;
+
+  --score-1: #5b6cff;
+  --score-2: #7471ff;
+  --score-3: #8f76ff;
+  --score-4: #b57bff;
+  --score-5: #da7dd8;
+  --score-6: #ff7fa1;
+  --score-7: #ff9786;
+  --score-8: #ffae6b;
+  --score-9: #ffc77b;
+  --score-10: #ffe08a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-optical-sizing: auto;
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-variation-settings: "wdth" 100;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--score-4) 45%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───────────────────────────── Type ───────────────────────────── */
+
+/* Condensed, tight film-credit display type. */
+@utility font-display {
+  font-variation-settings:
+    "wdth" 75,
+    "opsz" 96;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+
+/* Scores and counts line up in columns. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ──────────────────────── Motion: page & hero ──────────────────────── */
+
+/* The one ambient motion: the hero backdrop drifts like a slow dolly shot. */
+@keyframes dolly {
+  from {
+    transform: scale(1.08) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.18) translate3d(-2%, -1.5%, 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes marquee-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@utility animate-dolly {
+  animation: dolly 28s var(--ease-in-out-cine) infinite alternate both;
+}
+
+/* Staggered via --i on each child. Used once per page: the hero credits. */
+@utility animate-rise {
+  animation: rise 900ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+
+@utility animate-marquee-up {
+  animation: marquee-up 60s linear infinite;
+}
+
+/* ─────────────────────── View transitions (React) ─────────────────────── */
+
+:root {
+  --vt-exit: 140ms;
+  --vt-enter: 240ms;
+  --vt-move: 460ms;
+}
+
+/* Poster → movie page morph. */
+::view-transition-group(.poster-morph) {
+  animation-duration: var(--vt-move);
+  animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-image-pair(.poster-morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  35% {
+    filter: blur(4px);
+  }
+}
+
+/* Page content crossfade-and-lift on navigation. */
+::view-transition-old(.page) {
+  animation: var(--vt-exit) ease-out both vt-fade reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) var(--ease-out-expo) both vt-lift;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes vt-lift {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Skeleton hands off to content. */
+::view-transition-old(.skeleton-out) {
+  animation: var(--vt-exit) ease-out both vt-fade reverse;
+}
+::view-transition-new(.content-in) {
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) var(--ease-out-expo) both vt-lift;
+}
+
+/* Keep the nav still while pages change underneath it. */
+::view-transition-group(site-nav) {
+  animation: none;
+  z-index: 50;
+}
+
+/* ───────────────────────────── Reduced motion ───────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
