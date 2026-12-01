@@ -323,3 +323,23 @@
     animation: none !important;
   }
 }
+
+/* ─────────────── The screen: always dark, framed when the house lights are up ─────────────── */
+
+/* Dark theme: full-bleed. Light theme: inset with rounded corners, like a lit
+   room facing a dark screen. */
+@utility hero-screen {
+  :root:not(.dark) & {
+    margin: 0.75rem 0.75rem 0;
+    border-radius: var(--radius-3xl);
+  }
+}
+
+@keyframes palette-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

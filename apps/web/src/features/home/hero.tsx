@@ -22,7 +22,8 @@ export function Hero({ movie, upNext }: { movie: MovieDetail; upNext: MovieSumma
   const meta = [movie.year, formatRuntime(movie.runtime), genres].filter(Boolean);
 
   return (
-    <section className="relative isolate flex min-h-[92svh] items-end overflow-hidden">
+    // Always "dark": the screen in a screening room is dark whatever the house lights are.
+    <section className="hero-screen bg-background text-foreground dark relative isolate flex min-h-[92svh] items-end overflow-hidden">
       {backdrop && (
         <div className="absolute inset-0 -z-10">
           <Image

@@ -44,7 +44,7 @@ export function SiteNav() {
   const links = me ? [...PUBLIC_LINKS, ...MEMBER_LINKS] : PUBLIC_LINKS;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -53,18 +53,22 @@ export function SiteNav() {
   return (
     <header
       style={{ viewTransitionName: "site-nav" }}
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
-        scrolled
-          ? "border-border/60 bg-background/75 border-b backdrop-blur-xl backdrop-saturate-150"
-          : "from-background/70 border-b border-transparent bg-gradient-to-b to-transparent",
-      )}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4"
     >
-      <nav className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-5 md:px-10">
-        <Logo />
+      <nav
+        className={cn(
+          "pointer-events-auto flex h-14 w-full items-center gap-2 rounded-full pl-5 pr-2 transition-[max-width,background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)]",
+          "ring-foreground/10 bg-[color-mix(in_oklab,var(--card)_62%,transparent)] ring-1 backdrop-blur-2xl backdrop-saturate-150",
+          "shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_12px_40px_-12px_rgb(0_0_0/0.45)]",
+          scrolled
+            ? "max-w-4xl bg-[color-mix(in_oklab,var(--card)_86%,transparent)] shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_20px_50px_-12px_rgb(0_0_0/0.6)]"
+            : "max-w-5xl",
+        )}
+      >
+        <Logo className="mr-3 shrink-0" />
 
         <LayoutGroup>
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-0.5 md:flex">
             {links.map((link) => {
               const active = isActive(pathname, link.href);
               return (
@@ -73,8 +77,8 @@ export function SiteNav() {
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative z-10 block rounded-full px-3.5 py-1.5 text-sm transition-colors",
-                      active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                      "relative z-10 block rounded-full px-3.5 py-2 text-sm transition-colors",
+                      active ? "text-background" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {link.label}
@@ -82,7 +86,7 @@ export function SiteNav() {
                   {active && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="bg-foreground/[0.08] ring-foreground/10 absolute inset-0 rounded-full ring-1"
+                      className="bg-foreground absolute inset-0 rounded-full"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
@@ -92,31 +96,38 @@ export function SiteNav() {
           </ul>
         </LayoutGroup>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="border-border bg-card/60 text-muted-foreground hover:border-foreground/20 hover:text-foreground group flex h-9 items-center gap-2 rounded-full border pl-3 pr-2 text-sm transition-colors sm:w-56"
+            aria-label="Search movies"
+            className="text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground flex h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors"
           >
             <Search className="size-4" />
-            <span className="hidden sm:inline">Search movies</span>
-            <kbd className="bg-muted text-muted-foreground ml-auto hidden rounded-md px-1.5 py-0.5 text-[11px] sm:inline">
+            <span className="hidden lg:inline">Search</span>
+            <kbd className="bg-foreground/[0.07] hidden rounded-md px-1.5 py-0.5 text-[11px] lg:inline">
               ⌘K
             </kbd>
           </button>
 
           {me === undefined ? (
-            <span className="bg-muted size-9 animate-pulse rounded-full" aria-hidden />
+            <span className="bg-muted size-10 animate-pulse rounded-full" aria-hidden />
           ) : me ? (
             <UserMenu me={me} />
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
-              <Button asChild variant="ghost" className="rounded-full">
-                <Link href={`/login?next=${encodeURIComponent(pathname)}`}>Sign in</Link>
-              </Button>
-              <Button asChild className="rounded-full px-4">
-                <Link href="/register">Create account</Link>
-              </Button>
+              <Link
+                href={`/login?next=${encodeURIComponent(pathname)}`}
+                className="text-muted-foreground hover:text-foreground rounded-full px-4 py-2 text-sm transition-colors"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="bg-foreground text-background rounded-full px-4 py-2 text-sm font-semibold transition-transform hover:scale-[1.03]"
+              >
+                Create account
+              </Link>
             </div>
           )}
 
@@ -144,24 +155,23 @@ function UserMenu({ me }: { me: NonNullable<ReturnType<typeof useMe>["data"]> })
         </Avatar>
         <span className="sr-only">Open account menu</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
-        <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+      <DropdownMenuContent align="end" sideOffset={12} className="w-64">
+        <DropdownMenuLabel className="px-2.5 py-2.5 font-normal">
           <p className="font-semibold">{me.displayName}</p>
           <p className="text-muted-foreground text-sm">@{me.username}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="rounded-lg">
+        <DropdownMenuItem asChild>
           <Link href={`/u/${me.username}`}>
             <User /> Your profile
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild className="rounded-lg">
+        <DropdownMenuItem asChild>
           <Link href="/settings">
             <Settings /> Settings
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem
-          className="rounded-lg"
           onSelect={(e) => {
             e.preventDefault();
             setTheme(resolvedTheme === "dark" ? "light" : "dark");
@@ -172,7 +182,6 @@ function UserMenu({ me }: { me: NonNullable<ReturnType<typeof useMe>["data"]> })
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="rounded-lg"
           onSelect={() =>
             logout.mutate(undefined, {
               onSuccess: () => {

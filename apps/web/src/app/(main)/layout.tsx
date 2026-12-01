@@ -18,8 +18,8 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
 
 function NavShell() {
   return (
-    <header className="from-background/70 fixed inset-x-0 top-0 z-50 bg-gradient-to-b to-transparent">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center px-5 md:px-10">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="ring-foreground/10 flex h-14 w-full max-w-5xl items-center rounded-full bg-[color-mix(in_oklab,var(--card)_62%,transparent)] pl-5 ring-1 backdrop-blur-2xl">
         <Logo />
       </div>
     </header>
