@@ -6,6 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { PosterImage } from "@/components/movie/poster-image";
+import { ShelfScroller } from "@/components/movie/shelf-scroller";
 import { TrailerDialog } from "@/components/movie/trailer-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui-extra/reveal";
@@ -105,9 +106,8 @@ async function MovieContent({ params }: Pick<PageProps<"/movie/[id]">, "params">
               </section>
             </Reveal>
           )}
-          <Reveal>
-            <Cast movie={movie} />
-          </Reveal>
+          {/* The shelf has its own scroll-reveal, so no extra Reveal wrapper. */}
+          <Cast movie={movie} />
           <Reveal>
             <MovieReviews movieId={movie.id} initialTop={reviews} />
           </Reveal>
@@ -176,12 +176,15 @@ function Cast({ movie }: { movie: MovieDetail }) {
   if (movie.cast.length === 0) return null;
   return (
     <section>
-      <h2 className="text-muted-foreground mb-5 font-medium">Cast</h2>
-      <ul className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
-        {movie.cast.slice(0, 12).map((person) => {
+      {/* Same scroller as the movie rows: arrows, drag, edge fade, keyboard. */}
+      <ShelfScroller
+        label="Cast"
+        header={<h2 className="text-muted-foreground font-medium">Cast</h2>}
+      >
+        {movie.cast.map((person) => {
           const photo = tmdbImage(person.profilePath, "w185");
           return (
-            <li key={`${person.id}-${person.character}`} className="w-24 shrink-0">
+            <div key={`${person.id}-${person.character}`} className="w-24 shrink-0 snap-start">
               <div className="bg-muted ring-border relative aspect-square overflow-hidden rounded-full ring-1">
                 {photo ? (
                   <Image src={photo} alt="" fill sizes="96px" className="object-cover" />
@@ -193,10 +196,10 @@ function Cast({ movie }: { movie: MovieDetail }) {
               </div>
               <p className="mt-2 line-clamp-2 text-sm font-medium leading-tight">{person.name}</p>
               <p className="text-muted-foreground line-clamp-2 text-xs">{person.character}</p>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </ShelfScroller>
     </section>
   );
 }
