@@ -5,6 +5,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { env, isProd, isTest } from "./config/env";
 import { errorHandler, notFound } from "./middleware/error-handler";
+import { originCheck } from "./middleware/origin-check";
 import { apiLimiter } from "./middleware/rate-limit";
 import { apiRouter } from "./routes";
 
@@ -21,7 +22,7 @@ export function createApp() {
   app.use(cookieParser());
   if (!isTest) app.use(morgan(isProd ? "combined" : "dev"));
 
-  app.use("/api", apiLimiter, apiRouter);
+  app.use("/api", apiLimiter, originCheck, apiRouter);
 
   app.use(notFound);
   app.use(errorHandler);

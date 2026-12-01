@@ -44,6 +44,7 @@ All routes are under `/api`. Errors always look like `{ "error": { "code", "mess
 | Route                     | Description                                                         |
 | ------------------------- | ------------------------------------------------------------------- |
 | `GET /health`             | Liveness check                                                      |
+| `GET /health/db`          | Readiness check (queries Postgres)                                  |
 | `GET /movies/lists/:kind` | `popular` · `top_rated` · `upcoming` · `trending` (`?page=`)        |
 | `GET /movies/:id`         | Details + cast + directors + best trailer, in one TMDB round-trip   |
 | `GET /movies/trailers`    | Trailers for today's trending movies (built and cached server-side) |
@@ -51,9 +52,35 @@ All routes are under `/api`. Errors always look like `{ "error": { "code", "mess
 | `GET /discover`           | `?genre=&year=&sort=popularity\|rating\|latest&page=`               |
 | `GET /genres`             | Genre list                                                          |
 
+**Auth** (`/auth/*`): `register`, `login`, `refresh`, `logout`, `logout-all`, `me`,
+`username-available`, `verify-email`, `resend-verification`, `forgot-password`, `reset-password`,
+`change-password`.
+**Users**: `GET /users/:username` (public profile), `PATCH /me`, `POST|DELETE /me/avatar`.
+
 TMDB is only ever called by the API, through a fixed set of endpoints. The key never reaches the
 browser. Responses are mapped to the shared DTOs and cached in memory per endpoint (15 min – 24 h),
 and concurrent identical requests share a single upstream call.
+
+### How auth works
+
+- **Passwords** are hashed with bcrypt. Login errors are identical for unknown emails and wrong
+  passwords, and unknown emails still run a bcrypt comparison, so neither the message nor the
+  timing reveals which accounts exist.
+- **Access token**: a 15-minute JWT in an `httpOnly`, `SameSite=Lax` cookie. Expired tokens return
+  `TOKEN_EXPIRED` so the client refreshes silently.
+- **Refresh token**: random and single-use, stored only as a SHA-256 hash, and rotated on every
+  refresh. Replaying a rotated token after a 10 s grace window (which allows for two tabs refreshing
+  at once) revokes every session from that login.
+- **Email links** (verify, reset) are single-use and hashed, and expire after 24 h and 1 h
+  respectively. A password reset or change signs out other devices.
+- **CSRF**: on top of `SameSite=Lax` cookies, state-changing requests from foreign origins are
+  rejected.
+
+### Tests
+
+`pnpm test` runs unit and route tests everywhere. The DB integration suites (auth, users) run
+against a dedicated Neon `test` branch when `TEST_DATABASE_URL` is set, and are skipped otherwise.
+The test helpers refuse to truncate any database other than that one.
 
 ## Scripts
 

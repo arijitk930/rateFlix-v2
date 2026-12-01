@@ -50,6 +50,9 @@ model RefreshToken {
   tokenHash  String    @unique
   family     String    @db.Uuid
   expiresAt  DateTime
+  /// Set when exchanged for a new token by a normal refresh.
+  rotatedAt  DateTime?
+  /// Set on logout, password change or detected token reuse. Never usable again.
   revokedAt  DateTime?
   userAgent  String?
   createdAt  DateTime  @default(now())
