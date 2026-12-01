@@ -14,7 +14,7 @@ const bricolage = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "RateFlix — rate, review and discover movies", template: "%s · RateFlix" },
+  title: { default: "RateFlix: rate, review and discover movies", template: "%s | RateFlix" },
   description:
     "Rate movies on a 1–10 scale, write reviews, keep a watchlist and see what people you follow are watching.",
   openGraph: { siteName: "RateFlix", type: "website" },

@@ -36,7 +36,7 @@ export function ScoreBadge({
       className={cn(
         "tabular inline-flex h-6 min-w-9 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold",
         variant === "pill" && "bg-black/55 text-white ring-1 ring-white/10 backdrop-blur-md",
-        variant === "solid" && "text-[#1a1630]",
+        variant === "solid" && "text-[var(--score-ink)]",
         className,
       )}
       style={variant === "solid" ? { background: color } : undefined}

@@ -1,8 +1,8 @@
 import type { Review } from "@rateflix/shared";
-import { formatDistanceToNowStrict } from "date-fns";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { PosterImage } from "../movie/poster-image";
+import { RelativeTime } from "../ui-extra/relative-time";
 import { ScoreBadge } from "../movie/score-badge";
 import { UserAvatar } from "../user/user-avatar";
 import { LikeButton } from "./like-button";
@@ -52,14 +52,9 @@ export function ReviewCard({
           {review.authorRating !== null && (
             <ScoreBadge score={review.authorRating} variant="solid" label="Their rating" />
           )}
-          <time
-            dateTime={review.createdAt}
-            className="text-muted-foreground text-sm"
-            title={new Date(review.createdAt).toLocaleString()}
-          >
-            {formatDistanceToNowStrict(new Date(review.createdAt), { addSuffix: true })}
-            {edited && ", edited"}
-          </time>
+          <span className="text-muted-foreground text-sm">
+            <RelativeTime date={review.createdAt} suffix={edited ? ", edited" : undefined} />
+          </span>
         </header>
         {showMovie && (
           <Link

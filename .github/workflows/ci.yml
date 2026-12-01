@@ -34,6 +34,7 @@ jobs:
         env:
           DIRECT_URL: ${{ secrets.TEST_DIRECT_URL }}
       - run: pnpm test
-      - run: pnpm build
-        env:
-          API_URL: http://localhost:4000
+      # The API builds fully. The web app compiles and type-checks without
+      # prerendering, since prerendering needs a live API (Vercel builds do the full prerender).
+      - run: pnpm --filter @rateflix/api build
+      - run: pnpm --filter @rateflix/web build:ci

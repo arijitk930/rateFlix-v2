@@ -79,17 +79,20 @@
   --ring: #8f76ff;
   --hero-scrim: 246 243 252;
 
-  /* Score spectrum, 1 → 10. Slightly deeper in light mode for contrast. */
+  /* Score spectrum, 1 → 10. Warm end deepened so every step is >= 3:1 on light
+     surfaces (validated with the dataviz palette checker). */
   --score-1: #3f51e8;
   --score-2: #5a55eb;
   --score-3: #7759ee;
   --score-4: #9a5cf0;
   --score-5: #c25bc4;
   --score-6: #e35485;
-  --score-7: #ec6a5a;
-  --score-8: #e8833b;
-  --score-9: #d99a2b;
-  --score-10: #c7a21c;
+  --score-7: #e0623f;
+  --score-8: #c96a1e;
+  --score-9: #a97a12;
+  --score-10: #8f7f0c;
+  /* Text drawn on top of a score colour. */
+  --score-ink: #ffffff;
 
   --chart-1: var(--score-2);
   --chart-2: var(--score-4);
@@ -130,6 +133,7 @@
   --score-8: #ffae6b;
   --score-9: #ffc77b;
   --score-10: #ffe08a;
+  --score-ink: #1a1630;
 }
 
 @layer base {

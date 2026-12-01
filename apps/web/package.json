@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "build:ci": "next build --experimental-build-mode compile"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -19,7 +20,6 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.85.0",
     "motion": "^14.14.0",
     "next": "16.4.6",

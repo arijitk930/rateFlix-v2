@@ -107,6 +107,36 @@ and concurrent identical requests share a single upstream call.
 against a dedicated Neon `test` branch when `TEST_DATABASE_URL` is set, and are skipped otherwise.
 The test helpers refuse to truncate any database other than that one.
 
+## Web app
+
+**Design: "the screening room".** A velvet-dark theatre (plus a light "matinee" theme), set in one
+typeface, Bricolage Grotesque, condensed for credits-style headlines. The only loud colour is the
+**score spectrum**: every rating from 1 to 10 has its own colour, from cool to warm, and that colour
+only ever means a score. The light-theme colours were checked to keep 3:1 contrast.
+
+**Motion.** Three deliberate moments: the home hero's slow drift and staggered credits, posters that
+morph into the movie page (React `<ViewTransition>`), and the rating scale filling with spring physics.
+Everything else responds to what you do, and `prefers-reduced-motion` turns animation off.
+
+**Rendering.** Next.js 16 with Cache Components:
+
+- Public data (movies, profiles, reviews) comes from cached server functions
+  (`"use cache"` + `cacheLife` + `cacheTag`), so pages prerender into a static shell.
+- Movie and profile pages are partially prerendered: the shell is instant and the content streams in.
+- Personal data (your rating, watchlist, feed) is fetched in the browser with React Query.
+- After a write, a server action calls `updateTag` so the page shows your change straight away.
+- `proxy.ts` refreshes an expiring session before render and guards the signed-in pages.
+
+| Route                                                                         | What's there                                                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `/`                                                                           | Trending hero, personal picks, shelves, community, trailers     |
+| `/browse`                                                                     | Genre, year and sort filters (kept in the URL), infinite scroll |
+| `/search`, ⌘K                                                                 | Title search                                                    |
+| `/movie/[id]`                                                                 | Scores, your rating, watchlist, review editor, cast, reviews    |
+| `/u/[username]`                                                               | Profile, stats charts, ratings and reviews                      |
+| `/watchlist`, `/feed`, `/settings`                                            | Signed-in pages                                                 |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Accounts                                                        |
+
 ## Scripts
 
 | Command          | What it does                    |

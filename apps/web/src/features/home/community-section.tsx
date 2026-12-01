@@ -1,10 +1,10 @@
 import type { Review } from "@rateflix/shared";
 import { tmdbImage } from "@rateflix/shared";
-import { formatDistanceToNowStrict } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
 import { ScoreBadge } from "@/components/movie/score-badge";
 import { ReviewCard } from "@/components/review/review-card";
+import { RelativeTime } from "@/components/ui-extra/relative-time";
 import { UserAvatar } from "@/components/user/user-avatar";
 
 /**
@@ -54,7 +54,7 @@ export function CommunitySection({ reviews }: { reviews: Review[] }) {
                   >
                     {featured.movie.title}
                   </Link>
-                  , {formatDistanceToNowStrict(new Date(featured.createdAt), { addSuffix: true })}
+                  , <RelativeTime date={featured.createdAt} />
                 </p>
               </div>
               {featured.authorRating !== null && (

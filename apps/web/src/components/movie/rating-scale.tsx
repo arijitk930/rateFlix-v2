@@ -127,7 +127,9 @@ export function RatingScale({
               <span
                 className={cn(
                   "tabular relative text-xs font-semibold transition-colors",
-                  lit ? "text-[#1a1630]" : "text-muted-foreground group-hover/seg:text-foreground",
+                  lit
+                    ? "text-[var(--score-ink)]"
+                    : "text-muted-foreground group-hover/seg:text-foreground",
                 )}
               >
                 {score}
