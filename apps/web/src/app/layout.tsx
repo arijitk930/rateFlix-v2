@@ -30,7 +30,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} dark h-full`} suppressHydrationWarning>
-      <body className="flex min-h-full flex-col">
+      {/* Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
+          React loads. This only ignores attribute differences on <body> itself, not its children. */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>
