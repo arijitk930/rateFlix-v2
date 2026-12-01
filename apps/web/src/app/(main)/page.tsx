@@ -29,9 +29,9 @@ export default async function HomePage() {
 
   return (
     <ViewTransition enter="page" exit="page" default="none">
-      <div className="space-y-24 pb-8">
+      <div className="space-y-16 pb-8 md:space-y-20">
         {hero && <Hero movie={hero} upNext={upNext} />}
-        <Suspense fallback={<div className="h-24" />}>
+        <Suspense fallback={null}>
           <PersonalRow />
         </Suspense>
         <MovieShelf

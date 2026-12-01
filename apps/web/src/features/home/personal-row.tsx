@@ -13,7 +13,8 @@ import { useRecommendations } from "@/features/social/hooks";
  */
 export function PersonalRow() {
   const { data: me } = useMe();
-  if (me === undefined) return <div className="h-24" />;
+  // Render nothing while the session loads (it appears below the fold, so no visible jump).
+  if (me === undefined) return null;
   return me ? <Recommended /> : <ScaleDemo />;
 }
 

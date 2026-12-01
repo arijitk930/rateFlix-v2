@@ -144,7 +144,7 @@
     @apply font-sans;
     font-optical-sizing: auto;
     scrollbar-gutter: stable;
-    /* Shelves bleed to the window edge; never let that create a sideways page scroll. */
+    /* Safety net: nothing (wide images, long words) can create a sideways page scroll. */
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }

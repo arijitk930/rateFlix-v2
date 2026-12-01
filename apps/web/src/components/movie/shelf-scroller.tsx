@@ -12,6 +12,14 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+/** Fade whichever side still has films beyond it, as a hint that the row scrolls. */
+function fadeMask({ start, end }: { start: boolean; end: boolean }) {
+  if (start && end) return undefined;
+  const left = start ? "black 0" : "transparent 0, black 48px";
+  const right = end ? "black 100%" : "black calc(100% - 48px), transparent 100%";
+  return `linear-gradient(to right, ${left}, ${right})`;
+}
+
 /**
  * A titled, horizontally scrolling row. It moves with every input people
  * reach for: arrow buttons in the header (always visible on desktop), mouse
@@ -127,12 +135,13 @@ export function ShelfScroller({
         role="region"
         aria-label={label}
         tabIndex={0}
+        style={{ maskImage: fadeMask(edges), WebkitMaskImage: fadeMask(edges) }}
         className={cn(
-          "no-scrollbar -ml-5 mr-[calc(50%-50vw)] flex gap-4 overflow-x-auto px-5 pb-4 md:-ml-10 md:gap-5 md:px-10",
+          // Exactly the header's width: first poster under the title, last under the arrows.
+          // pt/-mt leave room for the hover lift, which overflow would otherwise clip.
+          "no-scrollbar -mt-2 flex gap-4 overflow-x-auto pb-4 pt-2 md:gap-5",
           // Snap only when not dragging, so the drag follows the cursor 1:1 and settles on release.
-          dragging
-            ? "cursor-grabbing select-none"
-            : "snap-x snap-mandatory scroll-px-5 md:cursor-grab md:scroll-px-10",
+          dragging ? "cursor-grabbing select-none" : "snap-x snap-mandatory md:cursor-grab",
         )}
       >
         {children}
