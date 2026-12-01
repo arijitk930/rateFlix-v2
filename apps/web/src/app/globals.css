@@ -324,14 +324,15 @@
   }
 }
 
-/* ─────────────── The screen: always dark, framed when the house lights are up ─────────────── */
+/* ─────────────── The screen: hero and backdrops, framed below the nav ─────────────── */
 
-/* Dark theme: full-bleed. Light theme: inset with rounded corners, like a lit
-   room facing a dark screen. */
+/* Starts below the floating nav (16px top + 56px pill + 16px gap = 88px),
+   inset from the window edges with rounded corners, like a cinema screen. */
 @utility hero-screen {
-  :root:not(.dark) & {
-    margin: 0.75rem 0.75rem 0;
-    border-radius: var(--radius-3xl);
+  margin: 5.5rem 0.75rem 0;
+  border-radius: var(--radius-3xl);
+  @media (width >= 48rem) {
+    margin-inline: 1rem;
   }
 }
 

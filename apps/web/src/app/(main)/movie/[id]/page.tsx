@@ -111,7 +111,7 @@ async function MovieContent({ params }: Pick<PageProps<"/movie/[id]">, "params">
 function Backdrop({ movie }: { movie: MovieDetail }) {
   const src = tmdbImage(movie.backdropPath, "w1280");
   return (
-    <div className="relative h-[52vh] min-h-[360px] w-full overflow-hidden md:h-[64vh]">
+    <div className="hero-screen relative h-[52vh] min-h-[360px] overflow-hidden md:h-[64vh]">
       {src && (
         <Image src={src} alt="" fill priority sizes="100vw" className="object-cover object-top" />
       )}
@@ -195,7 +195,7 @@ function Cast({ movie }: { movie: MovieDetail }) {
 function MovieSkeleton() {
   return (
     <div>
-      <Skeleton className="h-[52vh] min-h-[360px] w-full rounded-none md:h-[64vh]" />
+      <Skeleton className="hero-screen h-[52vh] min-h-[360px] md:h-[64vh]" />
       <div className="relative mx-auto -mt-[28vh] grid max-w-[1400px] gap-10 px-5 md:-mt-[34vh] md:grid-cols-[300px_1fr] md:px-10">
         <Skeleton className="mx-auto aspect-[2/3] w-48 rounded-[var(--radius-poster)] md:w-full" />
         <div className="space-y-6 md:pt-[22vh]">

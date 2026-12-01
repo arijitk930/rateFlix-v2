@@ -23,7 +23,7 @@ export function Hero({ movie, upNext }: { movie: MovieDetail; upNext: MovieSumma
 
   return (
     // Always "dark": the screen in a screening room is dark whatever the house lights are.
-    <section className="hero-screen bg-background text-foreground dark relative isolate flex min-h-[92svh] items-end overflow-hidden">
+    <section className="hero-screen bg-background text-foreground dark relative isolate flex min-h-[calc(100svh-6.5rem)] items-end overflow-hidden">
       {backdrop && (
         <div className="absolute inset-0 -z-10">
           <Image
@@ -46,7 +46,8 @@ export function Hero({ movie, upNext }: { movie: MovieDetail; upNext: MovieSumma
         }}
       />
 
-      <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-5 pb-16 pt-32 md:px-10 lg:grid-cols-[1fr_auto] lg:items-end">
+      {/* The screen is inset 12px (16px md), so pad 12px/16px less to keep the text on the page grid. */}
+      <div className="mx-auto grid w-full max-w-[1368px] gap-10 px-2 pb-16 pt-20 md:px-6 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="max-w-3xl">
           <p className="animate-rise text-foreground/70 mb-4 text-sm" style={step(0)}>
             Trending today
