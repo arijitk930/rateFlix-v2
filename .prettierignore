@@ -1,0 +1,6 @@
+legacy
+pnpm-lock.yaml
+**/dist
+**/.next
+**/coverage
+**/generated

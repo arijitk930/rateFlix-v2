@@ -1,0 +1,16 @@
+# Optional: a local Postgres for offline development and tests.
+# Day-to-day development uses a Neon "dev" branch instead (see README).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: rateflix
+      POSTGRES_PASSWORD: rateflix
+      POSTGRES_DB: rateflix
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
