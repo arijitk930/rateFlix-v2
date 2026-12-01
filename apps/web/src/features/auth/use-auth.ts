@@ -5,10 +5,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { ApiRequestError } from "@/lib/api/errors";
 import { qk } from "@/lib/query-keys";
+import { useHydrated } from "@/lib/use-hydrated";
 
-/** The signed-in user, or null when signed out. undefined while loading. */
+/**
+ * The signed-in user: null when signed out, undefined while loading. Always
+ * undefined until hydration finishes, so session-dependent UI renders the same
+ * on the server and in the first client pass.
+ */
 export function useMe() {
-  return useQuery({
+  const hydrated = useHydrated();
+  const query = useQuery({
     queryKey: qk.me,
     queryFn: async (): Promise<MeUser | null> => {
       try {
@@ -21,6 +27,7 @@ export function useMe() {
     },
     staleTime: 5 * 60_000,
   });
+  return { data: hydrated ? query.data : undefined, isError: query.isError };
 }
 
 function useSessionMutation<TInput>(request: (input: TInput) => Promise<AuthResponse>) {

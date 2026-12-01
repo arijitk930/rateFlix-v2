@@ -63,7 +63,7 @@ function discoverSortParams(sort: DiscoverQuery["sort"]) {
   switch (sort) {
     case "rating":
       // Without a vote floor, "top rated" fills up with 10/10 films that have 2 votes.
-      return { sort_by: "vote_average.desc", "vote_count.gte": 300 };
+      return { sort_by: "vote_average.desc", "vote_count.gte": 1000 };
     case "latest":
       // Released films only, otherwise the list is flooded with announced titles.
       return {

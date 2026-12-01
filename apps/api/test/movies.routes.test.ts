@@ -148,14 +148,14 @@ describe("GET /api/search", () => {
 });
 
 describe("GET /api/discover", () => {
-  it("maps sort=rating to vote_average with a vote floor and passes filters", async () => {
+  it("maps sort=rating to vote_average with a 1000-vote floor and passes filters", async () => {
     tmdb.mockResolvedValueOnce(tmdbPage());
     await request(app).get("/api/discover?genre=28&year=2010&sort=rating&page=3");
     expect(tmdb).toHaveBeenCalledWith(
       "/discover/movie",
       expect.objectContaining({
         sort_by: "vote_average.desc",
-        "vote_count.gte": 300,
+        "vote_count.gte": 1000,
         with_genres: 28,
         primary_release_year: 2010,
         page: 3,

@@ -1,3 +1,4 @@
+import { BookmarkCheck } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { cn } from "@/lib/utils";
@@ -22,12 +23,15 @@ export function PosterCard({
   morph = true,
   priority,
   sizes,
+  mine,
   className,
 }: {
   movie: PosterCardMovie;
   morph?: boolean;
   priority?: boolean;
   sizes?: string;
+  /** The signed-in viewer's own score / watchlist flag, shown bottom-right. */
+  mine?: { score: number | null; inWatchlist: boolean } | undefined;
   className?: string;
 }) {
   const poster = (
@@ -53,6 +57,21 @@ export function PosterCard({
             label="TMDB score"
             className="absolute left-2 top-2"
           />
+        ) : null}
+        {mine?.score ? (
+          <ScoreBadge
+            score={mine.score}
+            variant="solid"
+            label="Your rating"
+            className="absolute bottom-2 right-2 shadow-lg"
+          />
+        ) : mine?.inWatchlist ? (
+          <span
+            className="absolute bottom-2 right-2 flex size-7 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 backdrop-blur-md"
+            title="In your watchlist"
+          >
+            <BookmarkCheck className="size-3.5" aria-label="In your watchlist" />
+          </span>
         ) : null}
         <div
           aria-hidden
