@@ -1,11 +1,17 @@
 "use client";
 
 import { LogOut, Menu, Moon, Search, Settings, Sun, User } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import {
+  LayoutGroup,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -41,18 +47,43 @@ export function SiteNav() {
   const { data: me } = useMe();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  // The path the nav was hidden on: a new page always starts with the nav shown.
+  const [hiddenOn, setHiddenOn] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
   const links = me ? [...PUBLIC_LINKS, ...MEMBER_LINKS] : PUBLIC_LINKS;
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  /*
+   * Headroom behaviour: get out of the way while reading down the page, come
+   * back the moment the user scrolls up (the usual sign they want to go
+   * somewhere), and always show near the top.
+   */
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const delta = y - (scrollY.getPrevious() ?? y);
+    setScrolled(y > 24);
+    if (y < 120) setHiddenOn(null);
+    else if (delta > 6) setHiddenOn(pathname);
+    else if (delta < -6) setHiddenOn(null);
+  });
+
+  // Never hide while the nav is being used (keyboard focus or search open).
+  const visible = hiddenOn !== pathname || searchOpen || focusWithin;
 
   return (
-    <header
+    <motion.header
       style={{ viewTransitionName: "site-nav" }}
+      initial={false}
+      animate={{ y: visible ? 0 : "-140%" }}
+      transition={
+        reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 40, mass: 0.8 }
+      }
+      onFocusCapture={() => setFocusWithin(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setFocusWithin(false);
+        }
+      }}
       className={cn(
         "pointer-events-none fixed inset-x-0 top-0 z-50 transition-[padding] duration-500 ease-[var(--ease-out-expo)]",
         scrolled ? "pt-2.5" : "pt-4",
@@ -140,7 +171,7 @@ export function SiteNav() {
         </nav>
       </div>
       <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
-    </header>
+    </motion.header>
   );
 }
 

@@ -144,6 +144,8 @@
     @apply font-sans;
     font-optical-sizing: auto;
     scrollbar-gutter: stable;
+    /* Shelves bleed to the window edge; never let that create a sideways page scroll. */
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
   body {

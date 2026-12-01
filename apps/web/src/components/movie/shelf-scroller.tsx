@@ -38,7 +38,7 @@ export function ShelfScroller({ children, label }: { children: ReactNode; label:
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 md:-mx-10 md:scroll-px-10 md:gap-5 md:px-10"
+        className="no-scrollbar -ml-5 mr-[calc(50%-50vw)] flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 md:-ml-10 md:scroll-px-10 md:gap-5 md:px-10"
       >
         {children}
       </div>
