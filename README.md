@@ -37,6 +37,24 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm dev                                  # runs api + web in parallel
 ```
 
+## API
+
+All routes are under `/api`. Errors always look like `{ "error": { "code", "message", "details?" } }`.
+
+| Route                     | Description                                                         |
+| ------------------------- | ------------------------------------------------------------------- |
+| `GET /health`             | Liveness check                                                      |
+| `GET /movies/lists/:kind` | `popular` · `top_rated` · `upcoming` · `trending` (`?page=`)        |
+| `GET /movies/:id`         | Details + cast + directors + best trailer, in one TMDB round-trip   |
+| `GET /movies/trailers`    | Trailers for today's trending movies (built and cached server-side) |
+| `GET /search?q=&page=`    | Title search                                                        |
+| `GET /discover`           | `?genre=&year=&sort=popularity\|rating\|latest&page=`               |
+| `GET /genres`             | Genre list                                                          |
+
+TMDB is only ever called by the API, through a fixed set of endpoints. The key never reaches the
+browser. Responses are mapped to the shared DTOs and cached in memory per endpoint (15 min – 24 h),
+and concurrent identical requests share a single upstream call.
+
 ## Scripts
 
 | Command          | What it does                    |
