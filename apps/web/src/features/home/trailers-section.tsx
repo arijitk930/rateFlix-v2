@@ -2,6 +2,7 @@ import type { TrailerCard } from "@rateflix/shared";
 import { tmdbImage } from "@rateflix/shared";
 import { Play } from "lucide-react";
 import Image from "next/image";
+import { ShelfHeading } from "@/components/movie/movie-shelf";
 import { ShelfScroller } from "@/components/movie/shelf-scroller";
 import { TrailerDialog } from "@/components/movie/trailer-dialog";
 
@@ -9,11 +10,15 @@ export function TrailersSection({ trailers }: { trailers: TrailerCard[] }) {
   if (trailers.length === 0) return null;
   return (
     <section className="mx-auto w-full max-w-[1400px] px-5 md:px-10">
-      <h2 className="font-display text-4xl md:text-5xl">New trailers</h2>
-      <p className="text-muted-foreground mb-6 mt-2">
-        For the films everyone is talking about today.
-      </p>
-      <ShelfScroller label="New trailers">
+      <ShelfScroller
+        label="New trailers"
+        header={
+          <ShelfHeading
+            title="New trailers"
+            description="For the films everyone is talking about today."
+          />
+        }
+      >
         {trailers.map((t) => {
           const still =
             tmdbImage(t.backdropPath, "w780") ??

@@ -336,6 +336,12 @@
   @media (width >= 48rem) {
     margin-inline: 1rem;
   }
+  /* In the dark theme the screen fades into the page, so the bottom corners
+     would only show as faint arcs. Square them off. */
+  :root.dark & {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
 }
 
 @keyframes palette-scan {

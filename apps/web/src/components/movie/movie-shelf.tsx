@@ -23,22 +23,21 @@ export function MovieShelf({
   if (movies.length === 0) return null;
   return (
     <section className="mx-auto w-full max-w-[1400px] px-5 md:px-10">
-      <div className="mb-5 flex items-end justify-between gap-6">
-        <div>
-          <h2 className="font-display text-4xl md:text-5xl">{title}</h2>
-          {description && <p className="text-muted-foreground mt-2 max-w-prose">{description}</p>}
-        </div>
-        {action ??
+      <ShelfScroller
+        label={title}
+        header={<ShelfHeading title={title} description={description} />}
+        action={
+          action ??
           (href && (
             <Link
               href={href}
-              className="text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 rounded-full px-3 py-2 text-sm transition-colors"
             >
               See all
             </Link>
-          ))}
-      </div>
-      <ShelfScroller label={title}>
+          ))
+        }
+      >
         {movies.map((movie, i) => (
           <div key={movie.id} className="w-[42vw] shrink-0 snap-start sm:w-44 lg:w-48">
             <PosterCard
@@ -51,6 +50,15 @@ export function MovieShelf({
         ))}
       </ShelfScroller>
     </section>
+  );
+}
+
+export function ShelfHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <>
+      <h2 className="font-display text-balance text-4xl md:text-5xl">{title}</h2>
+      {description && <p className="text-muted-foreground mt-2 max-w-prose">{description}</p>}
+    </>
   );
 }
 
