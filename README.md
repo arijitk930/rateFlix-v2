@@ -57,6 +57,31 @@ All routes are under `/api`. Errors always look like `{ "error": { "code", "mess
 `change-password`.
 **Users**: `GET /users/:username` (public profile), `PATCH /me`, `POST|DELETE /me/avatar`.
 
+**Social** (lists use cursor pagination: `?cursor=&limit=`):
+
+| Route                                                              | Description                                               |
+| ------------------------------------------------------------------ | --------------------------------------------------------- |
+| `PUT / DELETE /movies/:id/rating`                                  | Rate 1–10 (optional `watchedOn`); returns community score |
+| `GET / POST /movies/:id/reviews`                                   | Reviews (`?sort=recent\|top`); one review per user        |
+| `PATCH / DELETE /reviews/:id`, `POST / DELETE …/like`              | Edit or delete your own review, and like others' reviews  |
+| `GET /reviews/recent`                                              | Latest reviews across the site                            |
+| `GET /me/movies/:id`, `GET /me/movies?ids=`                        | Your rating, review and watchlist state (one or many)     |
+| `GET /me/watchlist`, `PUT / DELETE /me/watchlist/:id`              | Watchlist                                                 |
+| `GET /me/recommendations`                                          | Picks based on your top-rated movies                      |
+| `POST /me/import-local`                                            | One-time import of v2 localStorage data                   |
+| `POST / DELETE /users/:username/follow`, `GET /feed`               | Follow people and see their activity                      |
+| `GET /users/:username/{ratings,reviews,followers,following,stats}` | Profile tabs and chart data                               |
+
+**Community score.** Every rating or review write recomputes the movie's stats from source rows,
+in the same transaction and under a per-movie Postgres advisory lock. Concurrent ratings can't
+drift the score. Movies get a local snapshot (title, poster, year, genres) the first time anyone
+interacts with them, so profiles, feeds and watchlists render without calling TMDB.
+
+**Demo data.** `pnpm --filter @rateflix/api db:seed` creates six demo users
+(`maya_reels@demo.rateflix.app` / `rateflix-demo`, …) with ratings, reviews, likes and follows on
+real TMDB movies. It is deterministic and idempotent, and it only ever touches `@demo.rateflix.app`
+accounts.
+
 TMDB is only ever called by the API, through a fixed set of endpoints. The key never reaches the
 browser. Responses are mapped to the shared DTOs and cached in memory per endpoint (15 min – 24 h),
 and concurrent identical requests share a single upstream call.

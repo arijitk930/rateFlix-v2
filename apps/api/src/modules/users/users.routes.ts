@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "../../middleware/auth";
+import { optionalAuth, requireAuth } from "../../middleware/auth";
 import { createRateLimiter } from "../../middleware/rate-limit";
 import { avatarUpload } from "../../middleware/upload";
 import * as controller from "./users.controller";
@@ -8,7 +8,8 @@ const uploadLimiter = createRateLimiter({ windowMs: 60 * 60_000, limit: 20 });
 
 /** Public profiles: /users/:username */
 export const usersRouter = Router();
-usersRouter.get("/:username", controller.getProfile);
+usersRouter.get("/:username", optionalAuth, controller.getProfile);
+usersRouter.get("/:username/stats", controller.getStats);
 
 /** The signed-in user's own account: /me */
 export const meRouter = Router();

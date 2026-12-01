@@ -44,6 +44,13 @@ export function getMovie(id: number): Promise<MovieDetail> {
   );
 }
 
+/** TMDB's "people who liked this also liked" list for one movie (first page). */
+export function getSimilarMovies(id: number): Promise<MoviePage> {
+  return cached(`recommendations:${id}`, TTL.hours(12), async () =>
+    toPaged(await tmdbGet<ListPage>(`/movie/${id}/recommendations`, { page: 1 })),
+  );
+}
+
 export function searchMovies({ q, page }: SearchQuery): Promise<MoviePage> {
   const query = q.toLowerCase();
   return cached(`search:${query}:${page}`, TTL.minutes(15), async () =>

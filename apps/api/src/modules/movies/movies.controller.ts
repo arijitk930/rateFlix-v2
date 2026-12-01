@@ -7,6 +7,7 @@ import {
 } from "@rateflix/shared";
 import type { RequestHandler, Response } from "express";
 import { parse } from "../../lib/validation";
+import { getCommunityScore } from "../library/movie-store";
 import * as movies from "./movies.service";
 
 /**
@@ -31,9 +32,10 @@ export const getList: RequestHandler = async (req, res) => {
 
 export const getMovie: RequestHandler = async (req, res) => {
   const { id } = parse(MovieIdParamSchema, req.params);
-  const data = await movies.getMovie(id);
-  publicCache(res, 600);
-  res.json(data);
+  // TMDB data is cached for hours; the community score is read fresh (a PK lookup).
+  const [detail, community] = await Promise.all([movies.getMovie(id), getCommunityScore(id)]);
+  publicCache(res, 60);
+  res.json({ ...detail, community });
 };
 
 export const getTrailers: RequestHandler = async (_req, res) => {

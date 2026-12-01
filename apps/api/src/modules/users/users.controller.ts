@@ -8,8 +8,16 @@ import * as users from "./users.service";
 
 export const getProfile: RequestHandler = async (req, res) => {
   const { username } = parse(UsernameParamSchema, req.params);
-  res.set("Cache-Control", "public, max-age=30");
-  res.json(await users.getPublicProfile(username));
+  const viewerId = req.auth?.userId;
+  // isFollowing/isMe depend on the viewer, so only anonymous responses are shareable.
+  res.set("Cache-Control", viewerId ? "private, no-store" : "public, max-age=30");
+  res.json(await users.getPublicProfile(username, viewerId));
+};
+
+export const getStats: RequestHandler = async (req, res) => {
+  const { username } = parse(UsernameParamSchema, req.params);
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(await users.getUserStats(username));
 };
 
 export const updateMe: RequestHandler = async (req, res) => {

@@ -1,30 +1,90 @@
-import type { PublicProfile } from "@rateflix/shared";
+import type { PublicProfile, UserStats } from "@rateflix/shared";
 import createError from "http-errors";
 import type { User } from "../../generated/prisma/client";
 import { deleteImage, isCloudinaryConfigured, uploadAvatar } from "../../lib/cloudinary";
 import { prisma } from "../../lib/prisma";
+import { findUserIdOrThrow } from "../library/lookup";
+import { NOBODY } from "../library/mappers";
 
-export async function getPublicProfile(username: string): Promise<PublicProfile> {
+export async function getPublicProfile(
+  username: string,
+  viewerId: string | undefined,
+): Promise<PublicProfile> {
   const user = await prisma.user.findUnique({
     where: { username },
     select: {
+      id: true,
       username: true,
       displayName: true,
       avatarUrl: true,
       bio: true,
       createdAt: true,
       _count: { select: { ratings: true, reviews: true, followers: true, following: true } },
+      // 0 or 1 rows: does the viewer follow this user?
+      followers: { where: { followerId: viewerId ?? NOBODY }, select: { followerId: true } },
     },
   });
   if (!user) throw createError(404, "User not found");
 
+  const isMe = viewerId === user.id;
   return {
+    isMe,
+    isFollowing: !isMe && user.followers.length > 0,
     username: user.username,
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     bio: user.bio,
     joinedAt: user.createdAt.toISOString(),
     stats: user._count,
+  };
+}
+
+/** Data behind the profile charts. */
+export async function getUserStats(username: string): Promise<UserStats> {
+  const userId = await findUserIdOrThrow(username);
+
+  const [byScore, genres, months] = await Promise.all([
+    prisma.rating.groupBy({ by: ["score"], where: { userId }, _count: { _all: true } }),
+    prisma.$queryRaw<{ id: number; name: string; count: number }[]>`
+      SELECT (g->>'id')::int AS id, g->>'name' AS name, count(*)::int AS count
+      FROM "ratings" r
+      JOIN "movies" m ON m."tmdbId" = r."movieId"
+      CROSS JOIN LATERAL jsonb_array_elements(m."genres") AS g
+      WHERE r."userId" = ${userId}::uuid
+      GROUP BY 1, 2
+      ORDER BY count DESC, name
+      LIMIT 8`,
+    prisma.$queryRaw<{ month: string; count: number }[]>`
+      SELECT to_char(date_trunc('month', coalesce("watchedOn"::timestamp, "createdAt")), 'YYYY-MM') AS month,
+             count(*)::int AS count
+      FROM "ratings"
+      WHERE "userId" = ${userId}::uuid
+        AND coalesce("watchedOn"::timestamp, "createdAt") >= date_trunc('month', now()) - interval '11 months'
+      GROUP BY 1`,
+  ]);
+
+  const countByScore = new Map(byScore.map((row) => [row.score, row._count._all]));
+  const distribution = Array.from({ length: 10 }, (_, i) => ({
+    score: i + 1,
+    count: countByScore.get(i + 1) ?? 0,
+  }));
+  const total = distribution.reduce((sum, d) => sum + d.count, 0);
+  const weighted = distribution.reduce((sum, d) => sum + d.score * d.count, 0);
+
+  // Fill in empty months so the chart always shows a full year.
+  const countByMonth = new Map(months.map((m) => [m.month, m.count]));
+  const now = new Date();
+  const perMonth = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1));
+    const month = d.toISOString().slice(0, 7);
+    return { month, count: countByMonth.get(month) ?? 0 };
+  });
+
+  return {
+    distribution,
+    topGenres: genres,
+    perMonth,
+    averageScore: total ? Math.round((weighted / total) * 10) / 10 : null,
   };
 }
 

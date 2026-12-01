@@ -7,6 +7,10 @@ import { tmdbGet } from "../src/lib/tmdb/client";
 import { tmdbDetail, tmdbListItem, tmdbPage } from "./fixtures";
 
 vi.mock("../src/lib/tmdb/client", () => ({ tmdbGet: vi.fn() }));
+// These tests cover the TMDB side; the community score comes from the DB.
+vi.mock("../src/modules/library/movie-store", () => ({
+  getCommunityScore: vi.fn(async () => ({ average: 7.5, count: 2 })),
+}));
 
 const tmdb = vi.mocked(tmdbGet);
 const app = createApp();
@@ -65,7 +69,12 @@ describe("GET /api/movies/:id", () => {
     expect(res.status).toBe(200);
     expect(tmdb).toHaveBeenCalledTimes(1);
     expect(tmdb).toHaveBeenCalledWith("/movie/27205", { append_to_response: "credits,videos" });
-    expect(res.body).toMatchObject({ id: 27205, runtime: 148, trailer: { key: "trailer-key" } });
+    expect(res.body).toMatchObject({
+      id: 27205,
+      runtime: 148,
+      trailer: { key: "trailer-key" },
+      community: { average: 7.5, count: 2 },
+    });
   });
 
   it("rejects non-numeric ids, so no other TMDB path can be reached", async () => {

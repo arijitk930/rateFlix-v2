@@ -27,6 +27,9 @@ export interface ProfileStats {
 
 /** Public profile, as anyone can see it at /u/:username. */
 export interface PublicProfile {
+  /** Whether the signed-in viewer follows this user (false when signed out or self). */
+  isFollowing: boolean;
+  isMe: boolean;
   username: string;
   displayName: string;
   avatarUrl: string | null;

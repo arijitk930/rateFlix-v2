@@ -10,9 +10,23 @@ import { PrismaClient } from "../generated/prisma/client";
  * (@neondatabase/serverless) is meant for short-lived edge/serverless
  * functions and isn't needed here.
  */
+/**
+ * Neon connection strings say `sslmode=require`. node-postgres currently
+ * treats that as `verify-full` (certificate + hostname checked) but will
+ * weaken it to libpq semantics in pg v9. Pin the strict behaviour explicitly.
+ */
+export function withStrictSsl(connectionString: string): string {
+  const url = new URL(connectionString);
+  const mode = url.searchParams.get("sslmode");
+  if (mode === "require" || mode === "prefer" || mode === "verify-ca") {
+    url.searchParams.set("sslmode", "verify-full");
+  }
+  return url.toString();
+}
+
 function createPrismaClient() {
   const adapter = new PrismaPg({
-    connectionString: env.DATABASE_URL,
+    connectionString: withStrictSsl(env.DATABASE_URL),
     max: 10,
     // Neon scales compute to zero; allow time for a cold start.
     connectionTimeoutMillis: 15_000,
