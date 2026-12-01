@@ -1,5 +1,7 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+dotenv.config({ quiet: true });
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -14,6 +16,10 @@ const EnvSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  /** Neon pooled connection string (host contains "-pooler"). */
+  DATABASE_URL: z
+    .string()
+    .startsWith("postgres", "DATABASE_URL must be a Postgres connection string"),
   TMDB_API_KEY: z.string().min(1, "TMDB_API_KEY is required"),
 });
 

@@ -1,0 +1,212 @@
+// RateFlix data model — Neon Postgres via Prisma 7 + @prisma/adapter-pg.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Users & auth ─────────────────────────────
+
+model User {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  /// Always stored lowercased.
+  email           String    @unique
+  /// Always stored lowercased; used in profile URLs (/u/:username).
+  username        String    @unique
+  displayName     String
+  /// Null for accounts that only sign in with Google.
+  passwordHash    String?
+  googleId        String?   @unique
+  avatarUrl       String?
+  /// Cloudinary public_id, so the old image can be deleted on replace.
+  avatarPublicId  String?
+  bio             String?   @db.VarChar(280)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  refreshTokens RefreshToken[]
+  emailTokens   EmailToken[]
+  ratings       Rating[]
+  reviews       Review[]
+  reviewLikes   ReviewLike[]
+  watchlist     WatchlistItem[]
+  following     Follow[]        @relation("follower")
+  followers     Follow[]        @relation("following")
+
+  @@map("users")
+}
+
+/// Rotating refresh tokens. Tokens in the same `family` descend from one login;
+/// presenting an already-rotated token revokes the whole family (theft detection).
+model RefreshToken {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  /// SHA-256 of the token; the raw token is only ever in the user's cookie.
+  tokenHash  String    @unique
+  family     String    @db.Uuid
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([family])
+  @@map("refresh_tokens")
+}
+
+enum EmailTokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model EmailToken {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @db.Uuid
+  type      EmailTokenType
+  tokenHash String         @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("email_tokens")
+}
+
+// ─────────────────────────────── Movies ────────────────────────────────
+
+/// Local snapshot of a TMDB movie, upserted the first time anyone interacts
+/// with it, so profiles, watchlists and feeds render without calling TMDB.
+model Movie {
+  tmdbId       Int      @id
+  title        String
+  posterPath   String?
+  backdropPath String?
+  releaseYear  Int?
+  /// [{ id, name }]
+  genres       Json     @default("[]")
+  updatedAt    DateTime @updatedAt
+
+  ratings   Rating[]
+  reviews   Review[]
+  watchlist WatchlistItem[]
+  stats     MovieStats?
+  aiSummary AiSummary?
+
+  @@map("movies")
+}
+
+/// Denormalized community score, updated in the same transaction as ratings.
+model MovieStats {
+  movieId     Int      @id
+  ratingCount Int      @default(0)
+  ratingSum   Int      @default(0)
+  reviewCount Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  movie Movie @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+
+  @@map("movie_stats")
+}
+
+// ──────────────────────────── Social domain ────────────────────────────
+
+model Rating {
+  userId    String    @db.Uuid
+  movieId   Int
+  /// 1–10
+  score     Int       @db.SmallInt
+  watchedOn DateTime? @db.Date
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+
+  @@id([userId, movieId])
+  @@index([movieId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("ratings")
+}
+
+model Review {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @db.Uuid
+  movieId     Int
+  body        String   @db.Text
+  hasSpoilers Boolean  @default(false)
+  likeCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie        @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+  likes ReviewLike[]
+
+  @@unique([userId, movieId])
+  @@index([movieId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("reviews")
+}
+
+model ReviewLike {
+  userId    String   @db.Uuid
+  reviewId  String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@id([userId, reviewId])
+  @@index([reviewId])
+  @@map("review_likes")
+}
+
+model WatchlistItem {
+  userId  String   @db.Uuid
+  movieId Int
+  addedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie Movie @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+
+  @@id([userId, movieId])
+  @@index([userId, addedAt(sort: Desc)])
+  @@map("watchlist_items")
+}
+
+model Follow {
+  followerId  String   @db.Uuid
+  followingId String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+// ───────────────────────────────── AI ──────────────────────────────────
+
+/// Cached Groq summary of a movie's reviews; regenerated when reviews grow.
+model AiSummary {
+  movieId     Int      @id
+  summary     String   @db.Text
+  reviewCount Int
+  model       String
+  createdAt   DateTime @default(now())
+
+  movie Movie @relation(fields: [movieId], references: [tmdbId], onDelete: Cascade)
+
+  @@map("ai_summaries")
+}

@@ -39,3 +39,4 @@ pnpm-debug.log*
 .idea
 *.suo
 *.sw?
+.neon
