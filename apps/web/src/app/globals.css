@@ -379,3 +379,131 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(in oklab, var(--foreground) 42%, transparent);
 }
+
+/* ───────────────────────── First-visit intro ─────────────────────────
+   Pure CSS, so it plays before JavaScript loads. An inline script in <head>
+   sets html[data-intro] to "playing" on the first visit of a session, or
+   "seen" otherwise (and always with reduced motion). Without JS it never shows.
+
+   Timeline: bars rise (0.15–1.0s) → wordmark (0.55–1.15s) → content dims
+   (1.35s) → curtains open (1.45–2.2s). */
+
+.intro {
+  display: none;
+}
+html[data-intro="playing"] .intro {
+  display: block;
+}
+html[data-intro="playing"] body {
+  overflow: hidden;
+}
+
+.intro-curtain {
+  position: absolute;
+  inset-inline: 0;
+  height: 50.5%;
+  background: var(--background);
+  animation: 750ms var(--ease-in-out-cine) 1450ms both;
+}
+.intro-curtain[data-side="top"] {
+  top: 0;
+  animation-name: curtain-up;
+}
+.intro-curtain[data-side="bottom"] {
+  bottom: 0;
+  animation-name: curtain-down;
+}
+@keyframes curtain-up {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes curtain-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.intro-content {
+  animation: intro-out 350ms var(--ease-in-out-cine) 1350ms both;
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+}
+
+.intro-bar {
+  transform-origin: bottom;
+  animation: intro-bar 520ms var(--ease-out-expo) both;
+  animation-delay: calc(150ms + var(--n) * 55ms);
+}
+@keyframes intro-bar {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+.intro-word {
+  animation: rise 650ms var(--ease-out-expo) 550ms both;
+}
+
+/* The hero's credits wait for the curtains, then rise into the opening. */
+html[data-intro="playing"] .animate-rise {
+  animation-delay: calc(var(--i, 0) * 90ms + 1650ms);
+}
+
+/* ───────────────────────── Scroll reveals ─────────────────────────
+   Content renders visible (server HTML, no JS needed). Only blocks that are
+   still below the fold when the page loads are "armed" (hidden), and they
+   rise in once when scrolled into view. */
+
+[data-reveal="armed"] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+[data-reveal="shown"] {
+  animation: reveal 900ms var(--ease-out-expo) both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* Shelves: the heading rises, then posters follow one by one. */
+[data-shelf="armed"] .shelf-head,
+[data-shelf="armed"] .shelf-row > * {
+  opacity: 0;
+  transform: translateY(20px);
+}
+[data-shelf="shown"] .shelf-head {
+  animation: reveal 800ms var(--ease-out-expo) both;
+}
+[data-shelf="shown"] .shelf-row > * {
+  animation: rise 750ms var(--ease-out-expo) both;
+  animation-delay: calc(120ms + min(var(--n, 0), 8) * 60ms);
+}
+
+/* Score bars fill left to right when they come into view. */
+[data-reveal="shown"] .score-fill > * {
+  animation: bar-fill 600ms var(--ease-out-expo) both;
+  animation-delay: calc(250ms + var(--n, 0) * 45ms);
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ───────────────────────── Skeleton shimmer ───────────────────────── */
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}

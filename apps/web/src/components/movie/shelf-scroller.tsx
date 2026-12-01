@@ -2,14 +2,20 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
+  Children,
+  cloneElement,
+  isValidElement,
   useCallback,
   useEffect,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
+  type ReactElement,
   type ReactNode,
 } from "react";
+import { useReveal } from "@/lib/use-reveal";
 import { cn } from "@/lib/utils";
 
 /** Fade whichever side still has films beyond it, as a hint that the row scrolls. */
@@ -40,6 +46,7 @@ export function ShelfScroller({
   const drag = useRef({ active: false, moved: false, startX: 0, startLeft: 0 });
   const [edges, setEdges] = useState({ start: true, end: false });
   const [dragging, setDragging] = useState(false);
+  const [revealRef, phase] = useReveal<HTMLDivElement>();
 
   const update = useCallback(() => {
     const el = ref.current;
@@ -95,9 +102,18 @@ export function ShelfScroller({
     }
   }
 
+  // Each poster learns its position, so the entrance can stagger left to right.
+  const items = Children.map(children, (child, n) =>
+    isValidElement<{ style?: CSSProperties }>(child)
+      ? cloneElement(child as ReactElement<{ style?: CSSProperties }>, {
+          style: { ...child.props.style, "--n": n } as CSSProperties,
+        })
+      : child,
+  );
+
   return (
-    <div>
-      <div className="mb-5 flex items-end justify-between gap-6">
+    <div ref={revealRef} data-shelf={phase}>
+      <div className="shelf-head mb-5 flex items-end justify-between gap-6">
         <div className="min-w-0">{header}</div>
         <div className="flex shrink-0 items-center gap-2">
           {action}
@@ -139,12 +155,12 @@ export function ShelfScroller({
         className={cn(
           // Exactly the header's width: first poster under the title, last under the arrows.
           // pt/-mt leave room for the hover lift, which overflow would otherwise clip.
-          "no-scrollbar -mt-2 flex gap-4 overflow-x-auto pb-4 pt-2 md:gap-5",
+          "shelf-row no-scrollbar -mt-2 flex gap-4 overflow-x-auto pb-4 pt-2 md:gap-5",
           // Snap only when not dragging, so the drag follows the cursor 1:1 and settles on release.
           dragging ? "cursor-grabbing select-none" : "snap-x snap-mandatory md:cursor-grab",
         )}
       >
-        {children}
+        {items}
       </div>
     </div>
   );

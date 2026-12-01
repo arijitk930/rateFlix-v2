@@ -32,7 +32,7 @@ export function PosterImage({
           fill
           sizes={sizes}
           priority={priority}
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.045]"
         />
       ) : (
         <div className="text-muted-foreground flex h-full flex-col justify-between p-3">

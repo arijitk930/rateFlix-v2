@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { RatingScale } from "@/components/movie/rating-scale";
+import { Reveal } from "@/components/ui-extra/reveal";
 import { MovieShelfClient } from "@/components/movie/movie-shelf-client";
 import { useMe } from "@/features/auth/use-auth";
 import { useRecommendations } from "@/features/social/hooks";
@@ -35,7 +36,7 @@ function Recommended() {
 function ScaleDemo() {
   const [score, setScore] = useState<number | null>(8);
   return (
-    <section className="mx-auto w-full max-w-[1400px] px-5 md:px-10">
+    <Reveal className="mx-auto w-full max-w-[1400px] px-5 md:px-10">
       <div className="border-border bg-card/60 grid gap-10 rounded-[var(--radius-3xl)] border p-6 md:grid-cols-[1fr_1.2fr] md:items-center md:p-12">
         <div>
           <h2 className="font-display text-balance text-5xl md:text-6xl">
@@ -68,6 +69,6 @@ function ScaleDemo() {
           <RatingScale value={score} onChange={setScore} />
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }

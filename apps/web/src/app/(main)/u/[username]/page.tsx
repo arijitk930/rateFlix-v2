@@ -7,6 +7,8 @@ import { PosterCard } from "@/components/movie/poster-card";
 import { ReviewCard } from "@/components/review/review-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user/user-avatar";
+import { CountUp } from "@/components/ui-extra/count-up";
+import { Reveal } from "@/components/ui-extra/reveal";
 import { ProfileActions } from "@/features/profile/profile-actions";
 import { ProfileCharts } from "@/features/profile/profile-charts";
 import { ProfileTabs } from "@/features/profile/profile-tabs";
@@ -54,47 +56,51 @@ async function ProfileContent({ params }: Pick<PageProps<"/u/[username]">, "para
   return (
     <div className="mx-auto max-w-[1400px] space-y-16 px-5 pt-28 md:px-10 md:pt-36">
       <Header profile={profile} />
-      <ProfileCharts stats={stats} />
-      <ProfileTabs
-        tabs={[
-          {
-            value: "ratings",
-            label: `Ratings ${profile.stats.ratings}`,
-            content:
-              ratings.items.length === 0 ? (
-                <Empty>No ratings yet.</Empty>
-              ) : (
-                <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                  {ratings.items.map((r) => (
-                    <li key={r.movie.id}>
-                      <PosterCard
-                        movie={r.movie}
-                        mine={{ score: r.score, inWatchlist: false }}
-                        sizes="(min-width: 1024px) 16vw, (min-width: 640px) 31vw, 47vw"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ),
-          },
-          {
-            value: "reviews",
-            label: `Reviews ${profile.stats.reviews}`,
-            content:
-              reviews.items.length === 0 ? (
-                <Empty>No reviews yet.</Empty>
-              ) : (
-                <ul className="divide-border max-w-3xl divide-y">
-                  {reviews.items.map((review) => (
-                    <li key={review.id} className="py-7 first:pt-0">
-                      <ReviewCard review={review} showMovie />
-                    </li>
-                  ))}
-                </ul>
-              ),
-          },
-        ]}
-      />
+      <Reveal>
+        <ProfileCharts stats={stats} />
+      </Reveal>
+      <Reveal>
+        <ProfileTabs
+          tabs={[
+            {
+              value: "ratings",
+              label: `Ratings ${profile.stats.ratings}`,
+              content:
+                ratings.items.length === 0 ? (
+                  <Empty>No ratings yet.</Empty>
+                ) : (
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                    {ratings.items.map((r) => (
+                      <li key={r.movie.id}>
+                        <PosterCard
+                          movie={r.movie}
+                          mine={{ score: r.score, inWatchlist: false }}
+                          sizes="(min-width: 1024px) 16vw, (min-width: 640px) 31vw, 47vw"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ),
+            },
+            {
+              value: "reviews",
+              label: `Reviews ${profile.stats.reviews}`,
+              content:
+                reviews.items.length === 0 ? (
+                  <Empty>No reviews yet.</Empty>
+                ) : (
+                  <ul className="divide-border max-w-3xl divide-y">
+                    {reviews.items.map((review) => (
+                      <li key={review.id} className="py-7 first:pt-0">
+                        <ReviewCard review={review} showMovie />
+                      </li>
+                    ))}
+                  </ul>
+                ),
+            },
+          ]}
+        />
+      </Reveal>
     </div>
   );
 }
@@ -121,7 +127,9 @@ function Header({ profile }: { profile: PublicProfile }) {
           {stats.map((s) => (
             <div key={s.label}>
               <dt className="text-muted-foreground text-sm">{s.label}</dt>
-              <dd className="font-display tabular text-3xl">{s.value.toLocaleString()}</dd>
+              <dd className="font-display tabular text-3xl">
+                <CountUp value={s.value} />
+              </dd>
             </div>
           ))}
         </dl>

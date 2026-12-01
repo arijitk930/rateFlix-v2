@@ -8,6 +8,7 @@ import { Suspense, ViewTransition } from "react";
 import { PosterImage } from "@/components/movie/poster-image";
 import { TrailerDialog } from "@/components/movie/trailer-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Reveal } from "@/components/ui-extra/reveal";
 import { MovieReviews } from "@/features/movie/movie-reviews";
 import { MyMoviePanel } from "@/features/movie/my-movie-panel";
 import { ScorePair } from "@/features/movie/score-pair";
@@ -93,15 +94,23 @@ async function MovieContent({ params }: Pick<PageProps<"/movie/[id]">, "params">
             tmdbVotes={movie.voteCount}
             community={movie.community}
           />
-          <MyMoviePanel movieId={movie.id} title={movie.title} />
+          <Reveal>
+            <MyMoviePanel movieId={movie.id} title={movie.title} />
+          </Reveal>
           {movie.overview && (
-            <section className="max-w-2xl">
-              <h2 className="text-muted-foreground mb-3 font-medium">Story</h2>
-              <p className="text-foreground/85 text-lg leading-relaxed">{movie.overview}</p>
-            </section>
+            <Reveal>
+              <section className="max-w-2xl">
+                <h2 className="text-muted-foreground mb-3 font-medium">Story</h2>
+                <p className="text-foreground/85 text-lg leading-relaxed">{movie.overview}</p>
+              </section>
+            </Reveal>
           )}
-          <Cast movie={movie} />
-          <MovieReviews movieId={movie.id} initialTop={reviews} />
+          <Reveal>
+            <Cast movie={movie} />
+          </Reveal>
+          <Reveal>
+            <MovieReviews movieId={movie.id} initialTop={reviews} />
+          </Reveal>
         </div>
       </div>
     </article>

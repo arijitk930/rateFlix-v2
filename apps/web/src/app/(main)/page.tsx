@@ -1,5 +1,6 @@
 import { Suspense, ViewTransition } from "react";
 import { firstAppearances, MovieShelf } from "@/components/movie/movie-shelf";
+import { Reveal } from "@/components/ui-extra/reveal";
 import { CommunitySection } from "@/features/home/community-section";
 import { Hero } from "@/features/home/hero";
 import { PersonalRow } from "@/features/home/personal-row";
@@ -41,7 +42,9 @@ export default async function HomePage() {
           morphIds={popularMorph}
           href="/browse?sort=popularity"
         />
-        <CommunitySection reviews={reviews.items} />
+        <Reveal>
+          <CommunitySection reviews={reviews.items} />
+        </Reveal>
         <MovieShelf
           title="The all-time greats"
           description="The highest-rated films, with enough votes to mean it."

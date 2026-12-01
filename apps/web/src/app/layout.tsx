@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
+import { INTRO_SCRIPT, IntroScreen } from "@/components/layout/intro-screen";
 import { Providers } from "@/components/providers";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -30,9 +31,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} dark h-full`} suppressHydrationWarning>
+      <head>
+        {/* Must run before first paint, so it is inline rather than a deferred script. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       {/* Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
           React loads. This only ignores attribute differences on <body> itself, not its children. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <IntroScreen />
         <Providers>{children}</Providers>
       </body>
     </html>
