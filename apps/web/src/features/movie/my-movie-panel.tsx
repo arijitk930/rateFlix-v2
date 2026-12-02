@@ -4,6 +4,7 @@ import { Bookmark, BookmarkCheck, PenLine } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { RatingScale } from "@/components/movie/rating-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/features/auth/use-auth";
@@ -45,12 +46,35 @@ function SignedInPanel({ movieId, title }: { movieId: number; title: string }) {
   const { data: state, isPending } = useMyMovie(movieId);
   const rate = useRateMovie(movieId);
   const removeRating = useRemoveRating(movieId);
-  const watchlist = useToggleWatchlist(movieId, title);
+  const watchlist = useToggleWatchlist(movieId);
   const [writing, setWriting] = useState(false);
 
   if (isPending || !state) return <PanelSkeleton />;
 
   const inWatchlist = state.inWatchlist;
+
+  /** Clearing a rating is one click, so offer to take it back. */
+  function clearRating() {
+    const previous = state?.rating?.score;
+    removeRating.mutate(undefined, {
+      onSuccess: () =>
+        toast.success("Rating cleared", {
+          description: title,
+          action: previous ? { label: "Undo", onClick: () => rate.mutate(previous) } : undefined,
+        }),
+    });
+  }
+
+  function toggleWatchlist() {
+    const add = !inWatchlist;
+    watchlist.mutate(add, {
+      onSuccess: () =>
+        toast.success(add ? "Added to your watchlist" : "Removed from your watchlist", {
+          description: title,
+          action: { label: "Undo", onClick: () => watchlist.mutate(!add) },
+        }),
+    });
+  }
   return (
     <div className="border-border bg-card/60 space-y-6 rounded-[var(--radius-2xl)] border p-5 md:p-6">
       <div>
@@ -59,7 +83,7 @@ function SignedInPanel({ movieId, title }: { movieId: number; title: string }) {
           {state.rating && (
             <button
               type="button"
-              onClick={() => removeRating.mutate()}
+              onClick={clearRating}
               className="text-muted-foreground hover:text-foreground text-sm"
             >
               Clear
@@ -72,7 +96,7 @@ function SignedInPanel({ movieId, title }: { movieId: number; title: string }) {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => watchlist.mutate(!inWatchlist)}
+          onClick={toggleWatchlist}
           aria-pressed={inWatchlist}
           className={cn(
             "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",

@@ -28,7 +28,7 @@ export function useRequireAuth() {
   const pathname = usePathname();
   return () => {
     if (me) return true;
-    toast("Sign in to do that", {
+    toast.info("Sign in to do that", {
       action: {
         label: "Sign in",
         onClick: () => router.push(`/login?next=${encodeURIComponent(pathname)}`),
@@ -116,7 +116,6 @@ export function useRemoveRating(movieId: number) {
       );
       client.invalidateQueries({ queryKey: qk.badgesAll });
       void refreshMovieCache(movieId);
-      toast("Rating removed");
     },
     onError: errorToast,
   });
@@ -124,7 +123,7 @@ export function useRemoveRating(movieId: number) {
 
 // ─────────────────────────────── Watchlist ───────────────────────────────
 
-export function useToggleWatchlist(movieId: number, title?: string) {
+export function useToggleWatchlist(movieId: number) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (add: boolean) =>
@@ -141,12 +140,7 @@ export function useToggleWatchlist(movieId: number, title?: string) {
       client.setQueryData(qk.myMovie(movieId), context?.previous);
       errorToast(error);
     },
-    onSuccess: (_data, add) => {
-      toast(
-        add
-          ? `Added ${title ?? "it"} to your watchlist`
-          : `Removed ${title ?? "it"} from your watchlist`,
-      );
+    onSuccess: () => {
       client.invalidateQueries({ queryKey: qk.watchlist });
       client.invalidateQueries({ queryKey: qk.badgesAll });
     },
@@ -204,7 +198,7 @@ export function useCreateReview(movieId: number) {
     mutationFn: async (input: CreateReviewInput) =>
       (await api.post<Review>(`/movies/${movieId}/reviews`, input)).data,
     onSuccess: () => {
-      toast("Review published");
+      toast.success("Review published");
       invalidate();
     },
   });
@@ -216,7 +210,7 @@ export function useUpdateReview(movieId: number, reviewId: string) {
     mutationFn: async (input: UpdateReviewInput) =>
       (await api.patch<Review>(`/reviews/${reviewId}`, input)).data,
     onSuccess: () => {
-      toast("Review updated");
+      toast.success("Review updated");
       invalidate();
     },
   });
@@ -227,7 +221,7 @@ export function useDeleteReview(movieId: number) {
   return useMutation({
     mutationFn: async (reviewId: string) => api.delete(`/reviews/${reviewId}`),
     onSuccess: () => {
-      toast("Review deleted");
+      toast.success("Review deleted");
       invalidate();
     },
     onError: errorToast,
@@ -254,7 +248,7 @@ export function useFollow(username: string) {
     mutationFn: async (follow: boolean) =>
       follow ? api.post(`/users/${username}/follow`) : api.delete(`/users/${username}/follow`),
     onSuccess: (_data, follow) => {
-      toast(follow ? `Following @${username}` : `Unfollowed @${username}`);
+      toast.success(follow ? `Following @${username}` : `Unfollowed @${username}`);
       client.invalidateQueries({ queryKey: qk.profile(username) });
       client.invalidateQueries({ queryKey: qk.feed });
       void refreshUserCache(username);

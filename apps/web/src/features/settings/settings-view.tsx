@@ -99,7 +99,7 @@ function ProfileSection({ me }: { me: MeUser }) {
       form.reset({ displayName: user.displayName, username: user.username, bio: user.bio ?? "" });
       void refreshUserCache(me.username);
       if (user.username !== me.username) void refreshUserCache(user.username);
-      toast("Profile saved");
+      toast.success("Profile saved");
       router.refresh();
     },
     onError: (error) => {
@@ -169,7 +169,7 @@ function AvatarEditor({ me }: { me: MeUser }) {
     onSuccess: ({ user }) => {
       client.setQueryData(qk.me, user);
       void refreshUserCache(user.username);
-      toast("Photo updated");
+      toast.success("Photo updated");
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -178,7 +178,7 @@ function AvatarEditor({ me }: { me: MeUser }) {
     onSuccess: ({ user }) => {
       client.setQueryData(qk.me, user);
       void refreshUserCache(user.username);
-      toast("Photo removed");
+      toast.success("Photo removed");
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -255,7 +255,7 @@ function AvatarEditor({ me }: { me: MeUser }) {
 function AccountSection({ me }: { me: MeUser }) {
   const resend = useMutation({
     mutationFn: () => api.post("/auth/resend-verification"),
-    onSuccess: () => toast(`Confirmation link sent to ${me.email}`),
+    onSuccess: () => toast.success(`Confirmation link sent to ${me.email}`),
     onError: (error) => toast.error(errorMessage(error)),
   });
   return (
@@ -297,7 +297,7 @@ function PasswordSection() {
     onSuccess: ({ user }) => {
       client.setQueryData(qk.me, user);
       form.reset();
-      toast("Password changed. Other devices were signed out.");
+      toast.success("Password changed. Other devices were signed out.");
     },
     onError: (error) => {
       const field = fieldErrorOf(error);
@@ -373,7 +373,7 @@ function SessionsSection() {
     onSuccess: () => {
       client.setQueryData(qk.me, null);
       client.removeQueries({ queryKey: ["me"], predicate: (q) => q.queryKey.length > 1 });
-      toast("Signed out on every device");
+      toast.success("Signed out on every device");
       router.replace("/");
     },
     onError: (error) => toast.error(errorMessage(error)),

@@ -149,7 +149,7 @@ function LegacyImportBanner() {
       localStorage.removeItem(V2_WATCHLIST);
       localStorage.removeItem(V2_RATINGS);
       window.dispatchEvent(new StorageEvent("storage"));
-      toast(
+      toast.success(
         `Imported ${result.watchlist.imported} saved films and ${result.ratings.imported} ratings`,
       );
       client.invalidateQueries({ queryKey: ["me"] });

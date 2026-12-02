@@ -78,7 +78,7 @@ export function LoginForm() {
     setFormError(null);
     login.mutate(values, {
       onSuccess: ({ user }) => {
-        toast(`Welcome back, ${user.displayName}`);
+        toast.success(`Welcome back, ${user.displayName}`);
         router.replace(next);
         router.refresh();
       },
@@ -178,7 +178,7 @@ export function RegisterForm() {
     registerUser.mutate(values, {
       onSuccess: ({ user, emailSent }) => {
         // Only promise an email that was really sent. Confirming is optional anyway.
-        toast(
+        toast.success(
           `Welcome to RateFlix, ${user.displayName}`,
           emailSent ? { description: `We sent a confirmation link to ${user.email}.` } : undefined,
         );
@@ -306,7 +306,7 @@ export function ResetPasswordForm() {
     setFormError(null);
     try {
       await api.post("/auth/reset-password", { token, password });
-      toast("Password changed. Sign in with your new password.");
+      toast.success("Password changed. Sign in with your new password.");
       router.replace("/login");
     } catch (error) {
       setFormError(

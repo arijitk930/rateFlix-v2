@@ -6,7 +6,7 @@ import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useState, type ReactNode } from "react";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/ui/app-toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiRequestError } from "@/lib/api/errors";
 
@@ -40,16 +40,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <NuqsAdapter>
             <TooltipProvider delayDuration={250}>
               {children}
-              <Toaster
-                position="bottom-center"
-                theme="system"
-                toastOptions={{
-                  classNames: {
-                    toast:
-                      "!rounded-2xl !border-border !bg-popover !text-popover-foreground !shadow-2xl !shadow-black/30",
-                  },
-                }}
-              />
+              <AppToaster />
             </TooltipProvider>
           </NuqsAdapter>
           <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />

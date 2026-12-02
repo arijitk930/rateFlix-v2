@@ -222,7 +222,7 @@ function UserMenu({ me }: { me: NonNullable<ReturnType<typeof useMe>["data"]> })
           onSelect={() =>
             logout.mutate(undefined, {
               onSuccess: () => {
-                toast("Signed out");
+                toast.success("Signed out");
                 router.refresh();
               },
             })
