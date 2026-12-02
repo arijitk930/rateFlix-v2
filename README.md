@@ -3,6 +3,8 @@
 A social movie-rating platform: discover movies, rate and review them, keep a watchlist,
 follow friends and see what the community thinks.
 
+**Every feature in plain language: [docs/FEATURES.md](docs/FEATURES.md).**
+
 > **Status:** v3 rebuild in progress on the `v3` branch. The original Vite app lives in `legacy/` for reference until the port is done.
 
 ## Stack
