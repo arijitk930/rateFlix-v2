@@ -1,6 +1,12 @@
 "use client";
 
-import type { AuthResponse, LoginInput, MeUser, RegisterInput } from "@rateflix/shared";
+import type {
+  AuthResponse,
+  LoginInput,
+  MeUser,
+  RegisterInput,
+  RegisterResponse,
+} from "@rateflix/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { ApiRequestError } from "@/lib/api/errors";
@@ -30,7 +36,9 @@ export function useMe() {
   return { data: hydrated ? query.data : undefined, isError: query.isError };
 }
 
-function useSessionMutation<TInput>(request: (input: TInput) => Promise<AuthResponse>) {
+function useSessionMutation<TInput, TResponse extends AuthResponse>(
+  request: (input: TInput) => Promise<TResponse>,
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: request,
@@ -50,7 +58,8 @@ export function useLogin() {
 
 export function useRegister() {
   return useSessionMutation(
-    async (input: RegisterInput) => (await api.post<AuthResponse>("/auth/register", input)).data,
+    async (input: RegisterInput) =>
+      (await api.post<RegisterResponse>("/auth/register", input)).data,
   );
 }
 

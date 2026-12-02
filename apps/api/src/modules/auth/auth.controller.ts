@@ -1,5 +1,6 @@
 import {
   type AuthResponse,
+  type RegisterResponse,
   ChangePasswordSchema,
   ForgotPasswordSchema,
   LoginSchema,
@@ -26,16 +27,19 @@ function sendSession(
   res: Response,
   status: number,
   { user, session }: { user: Parameters<typeof auth.toMeUser>[0]; session: IssuedSession },
+  extra: object = {},
 ) {
   setAuthCookies(res, session);
   res.set("Cache-Control", "no-store");
   const body: AuthResponse = { user: auth.toMeUser(user) };
-  res.status(status).json(body);
+  res.status(status).json({ ...body, ...extra });
 }
 
 export const register: RequestHandler = async (req, res) => {
   const input = parse(RegisterSchema, req.body);
-  sendSession(res, 201, await auth.register(input, meta(req)));
+  const { emailSent, ...result } = await auth.register(input, meta(req));
+  const extra: Pick<RegisterResponse, "emailSent"> = { emailSent };
+  sendSession(res, 201, result, extra);
 };
 
 export const login: RequestHandler = async (req, res) => {

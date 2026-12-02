@@ -156,11 +156,14 @@ export async function register(data: RegisterData, meta: SessionMeta) {
     },
   });
 
-  await sendVerificationEmail(user).catch((err) =>
-    console.error("Failed to send verification email", err),
+  // Signing up never depends on email: nothing in the app requires a confirmed address.
+  // Tell the client whether the email actually went out, so it can say so honestly.
+  const emailSent = await sendVerificationEmail(user).then(
+    () => true,
+    () => false,
   );
 
-  return { user, session: await issueSession(user, meta) };
+  return { user, session: await issueSession(user, meta), emailSent };
 }
 
 export async function login(email: string, password: string, meta: SessionMeta) {
@@ -230,12 +233,26 @@ function appLink(path: string, token: string) {
   return url.toString();
 }
 
+/**
+ * Send an email, turning any provider failure into a logged, user-safe error.
+ * (With Resend's sandbox sender, for example, only the account owner's address
+ * is accepted; every other address is rejected.)
+ */
+async function deliver(message: Parameters<typeof sendEmail>[0]) {
+  try {
+    await sendEmail(message);
+  } catch (err) {
+    console.error("Email could not be sent", err);
+    throw createError(503, "We couldn't send the email right now. Try again later.", {
+      code: "EMAIL_UNAVAILABLE",
+    });
+  }
+}
+
 export async function sendVerificationEmail(user: User) {
   if (user.emailVerifiedAt) return;
   const token = await createEmailToken(user.id, EmailTokenType.VERIFY_EMAIL, VERIFY_TOKEN_TTL_MS);
-  await sendEmail(
-    verifyEmailMessage(user.email, user.displayName, appLink("/verify-email", token)),
-  );
+  await deliver(verifyEmailMessage(user.email, user.displayName, appLink("/verify-email", token)));
 }
 
 export async function verifyEmail(rawToken: string): Promise<User> {
@@ -245,14 +262,18 @@ export async function verifyEmail(rawToken: string): Promise<User> {
   return prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
 }
 
-/** Always succeeds from the caller's point of view (no account enumeration). */
+/**
+ * Always succeeds from the caller's point of view (no account enumeration). That
+ * includes a failed send: reporting it would reveal that the account exists, so
+ * it is only logged.
+ */
 export async function requestPasswordReset(email: string) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return;
   const token = await createEmailToken(user.id, EmailTokenType.RESET_PASSWORD, RESET_TOKEN_TTL_MS);
-  await sendEmail(
+  await deliver(
     resetPasswordMessage(user.email, user.displayName, appLink("/reset-password", token)),
-  );
+  ).catch(() => undefined);
 }
 
 /** Set a new password and sign out every device. */

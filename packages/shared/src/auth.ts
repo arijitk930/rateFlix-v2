@@ -71,3 +71,8 @@ export interface MeUser {
 export interface AuthResponse {
   user: MeUser;
 }
+
+/** Sign-up response: whether the confirmation email actually went out. */
+export interface RegisterResponse extends AuthResponse {
+  emailSent: boolean;
+}

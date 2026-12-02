@@ -176,10 +176,12 @@ export function RegisterForm() {
   const onSubmit = form.handleSubmit((values) => {
     setFormError(null);
     registerUser.mutate(values, {
-      onSuccess: ({ user }) => {
-        toast(`Welcome to RateFlix, ${user.displayName}`, {
-          description: `We sent a confirmation link to ${user.email}.`,
-        });
+      onSuccess: ({ user, emailSent }) => {
+        // Only promise an email that was really sent. Confirming is optional anyway.
+        toast(
+          `Welcome to RateFlix, ${user.displayName}`,
+          emailSent ? { description: `We sent a confirmation link to ${user.email}.` } : undefined,
+        );
         router.replace(next === "/" ? `/u/${user.username}` : next);
         router.refresh();
       },

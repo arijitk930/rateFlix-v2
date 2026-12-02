@@ -112,6 +112,14 @@ and concurrent identical requests share a single upstream call.
   respectively. A password reset or change signs out other devices.
 - **CSRF**: on top of `SameSite=Lax` cookies, state-changing requests from foreign origins are
   rejected.
+- **Email is optional, so the project runs at zero cost.** Nothing in the app requires a confirmed
+  address. Without `RESEND_API_KEY`, emails are printed to the API console. With a Resend key but
+  no verified domain, Resend's sandbox sender (`onboarding@resend.dev`) only delivers to the
+  account owner's address. In that case sign-up still works and reports `emailSent: false` (so the
+  UI doesn't claim an email went out), "resend confirmation" returns a clear 503, and
+  "forgot password" answers exactly as it does for unknown accounts, so a failed send can't be used
+  to discover who has an account. The seeded demo accounts are pre-verified. To email anyone, verify
+  a domain in Resend and set `EMAIL_FROM`.
 
 ### Tests
 

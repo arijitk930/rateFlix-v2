@@ -63,6 +63,25 @@ describe.skipIf(!hasTestDb)("auth", () => {
       );
     });
 
+    it("reports whether the confirmation email went out", async () => {
+      const sent = await request(app).post("/api/auth/register").send(newUser());
+      expect(sent.body.emailSent).toBe(true);
+    });
+
+    it("still signs the user up when the email can not be sent, and says so", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      mailer.mockRejectedValueOnce(new Error("provider rejected the address"));
+
+      const agent = request.agent(app);
+      const res = await agent.post("/api/auth/register").send(newUser());
+      spy.mockRestore();
+
+      expect(res.status).toBe(201);
+      expect(res.body.emailSent).toBe(false);
+      // Fully signed in and usable: nothing requires a confirmed email.
+      expect((await agent.get("/api/auth/me")).body.user.emailVerified).toBe(false);
+    });
+
     it("stores a bcrypt hash, never the password", async () => {
       const { user } = await registerAgent(request.agent(app));
       const row = await prisma.user.findUniqueOrThrow({ where: { username: user.username } });
@@ -270,6 +289,22 @@ describe.skipIf(!hasTestDb)("auth", () => {
       ).toBe(200);
     });
 
+    it("says so clearly when the confirmation email can not be sent", async () => {
+      const agent = request.agent(app);
+      await registerAgent(agent);
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      mailer.mockRejectedValueOnce(new Error("provider rejected the address"));
+
+      const res = await agent.post("/api/auth/resend-verification");
+      spy.mockRestore();
+
+      expect(res.status).toBe(503);
+      expect(res.body.error).toMatchObject({
+        code: "EMAIL_UNAVAILABLE",
+        message: "We couldn't send the email right now. Try again later.",
+      });
+    });
+
     it("stores only a hash of the token", async () => {
       await registerAgent(request.agent(app));
       const token = lastEmailToken();
@@ -285,6 +320,24 @@ describe.skipIf(!hasTestDb)("auth", () => {
         .send({ email: "ghost@example.test" });
       expect(res.status).toBe(202);
       expect(mailer).not.toHaveBeenCalled();
+    });
+
+    it("answers the same whether or not the email could be sent (no account leak)", async () => {
+      const { user } = await registerAgent(request.agent(app));
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const unknown = await request(app)
+        .post("/api/auth/forgot-password")
+        .send({ email: "ghost@example.test" });
+
+      mailer.mockRejectedValueOnce(new Error("provider rejected the address"));
+      const known = await request(app)
+        .post("/api/auth/forgot-password")
+        .send({ email: user.email });
+      spy.mockRestore();
+
+      expect(known.status).toBe(unknown.status);
+      expect(known.body).toEqual(unknown.body);
     });
 
     it("resets the password, signs out every device and burns the link", async () => {
