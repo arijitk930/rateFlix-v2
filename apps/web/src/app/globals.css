@@ -302,10 +302,21 @@
     var(--vt-move) var(--ease-out-expo) both vt-lift;
 }
 
-/* Keep the nav still while pages change underneath it. */
+/* Keep the nav still while pages change underneath it. It has its own transition
+   name so it stays above the page animation, but it must not crossfade: the "old"
+   image is a still of the nav before the change (its pill on the previous tab), and
+   fading it out over the live nav leaves a ghost pill behind. Hide the old image and
+   show only the "new" one, which is the live element, so the pill's own animation
+   keeps playing. */
 ::view-transition-group(site-nav) {
   animation: none;
   z-index: 50;
+}
+::view-transition-old(site-nav) {
+  display: none;
+}
+::view-transition-new(site-nav) {
+  animation: none;
 }
 
 /* ───────────────────────────── Reduced motion ───────────────────────────── */
