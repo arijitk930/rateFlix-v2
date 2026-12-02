@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
-import { INTRO_SCRIPT, IntroScreen } from "@/components/layout/intro-screen";
+import { IntroScript } from "@/components/layout/intro-script";
+import { IntroScreen } from "@/components/layout/intro-screen";
 import { Providers } from "@/components/providers";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
@@ -32,8 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${bricolage.variable} dark h-full`} suppressHydrationWarning>
       <head>
-        {/* Must run before first paint, so it is inline rather than a deferred script. */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        {/* Must run before first paint; server-only (see IntroScript). */}
+        <IntroScript />
       </head>
       {/* Extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body> before
           React loads. This only ignores attribute differences on <body> itself, not its children. */}
