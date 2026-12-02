@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "dev": "node --watch --watch-preserve-output --import tsx src/server.ts",
     "build": "prisma generate && tsup",
     "start": "node dist/server.js",
     "lint": "eslint .",
