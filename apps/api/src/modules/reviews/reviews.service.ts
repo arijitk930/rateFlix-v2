@@ -167,17 +167,19 @@ export async function setLiked(userId: string, reviewId: string, liked: boolean)
     const { count } = liked
       ? await tx.reviewLike.createMany({ data: [{ userId, reviewId }], skipDuplicates: true })
       : await tx.reviewLike.deleteMany({ where: { userId, reviewId } });
-    const updated =
-      count === 0
-        ? await tx.review.findUniqueOrThrow({
-            where: { id: reviewId },
-            select: { likeCount: true },
-          })
-        : await tx.review.update({
-            where: { id: reviewId },
-            data: { likeCount: liked ? { increment: 1 } : { decrement: 1 } },
-            select: { likeCount: true },
-          });
-    return { liked, likeCount: updated.likeCount };
+    if (count === 0) {
+      const current = await tx.review.findUniqueOrThrow({
+        where: { id: reviewId },
+        select: { likeCount: true },
+      });
+      return { liked, likeCount: current.likeCount };
+    }
+    // Raw SQL on purpose: a Prisma update would bump the @updatedAt timestamp,
+    // and a like is not an edit (the UI shows "edited" from updatedAt).
+    const [updated] = await tx.$queryRaw<{ likeCount: number }[]>`
+      UPDATE "reviews" SET "likeCount" = "likeCount" + ${liked ? 1 : -1}
+      WHERE "id" = ${reviewId}::uuid
+      RETURNING "likeCount"`;
+    return { liked, likeCount: updated?.likeCount ?? 0 };
   });
 }

@@ -22,19 +22,19 @@ export function CommunitySection({ reviews }: { reviews: Review[] }) {
       <p className="text-muted-foreground mb-8 mt-2">What people are writing about this week.</p>
 
       <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
-        <article className="border-border relative isolate overflow-hidden rounded-[var(--radius-3xl)] border">
+        <article className="border-border group relative isolate min-h-[420px] overflow-hidden rounded-[var(--radius-3xl)] border">
           {backdrop && (
             <Image
               src={backdrop}
               alt=""
               fill
               sizes="(min-width:1024px) 55vw, 100vw"
-              className="-z-10 object-cover opacity-30"
+              className="-z-10 object-cover transition-transform duration-[1200ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
             />
           )}
           <div
             aria-hidden
-            className="from-card via-card/85 to-card/40 absolute inset-0 -z-10 bg-gradient-to-t"
+            className="from-card via-card/75 absolute inset-0 -z-10 bg-gradient-to-t via-45% to-transparent"
           />
           <div className="flex h-full flex-col justify-end gap-6 p-6 md:p-10">
             <div className="flex items-center gap-3">

@@ -26,7 +26,9 @@ export function ReviewCard({
   className?: string;
 }) {
   const isOwn = viewerUsername === review.author.username;
-  const edited = review.updatedAt !== review.createdAt;
+  // A real edit, not the write that created it (allow a minute of slack).
+  const edited =
+    new Date(review.updatedAt).getTime() - new Date(review.createdAt).getTime() > 60_000;
 
   return (
     <article className={cn("flex gap-4", className)}>

@@ -226,6 +226,8 @@ describe.skipIf(!hasTestDb)("social", () => {
 
       const asFan = await fan.agent.get("/api/movies/1/reviews");
       const asAnon = await request(app).get("/api/movies/1/reviews");
+      // A like is not an edit: updatedAt must not move.
+      expect(asAnon.body.items[0].updatedAt).toBe(created.updatedAt);
       expect(asFan.body.items[0].likedByMe).toBe(true);
       expect(asAnon.body.items[0].likedByMe).toBe(false);
 

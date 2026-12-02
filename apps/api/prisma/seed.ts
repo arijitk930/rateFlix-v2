@@ -214,7 +214,8 @@ async function main() {
   const tasteOf = new Map(USERS.map((u) => [u.username, u.taste]));
 
   const now = Date.now();
-  const daysAgo = (max: number) => new Date(now - Math.floor(random() * max) * 86_400_000);
+  // Always in the past: between 1 and max+1 days ago, at a realistic time of day.
+  const daysAgo = (max: number) => new Date(now - (1 + random() * max) * 86_400_000);
   const touched = new Set<number>();
   const rated = new Set<string>();
   const reviewIds: { id: string; authorId: string }[] = [];
@@ -223,7 +224,10 @@ async function main() {
     const key = `${userId}:${movieId}`;
     if (rated.has(key)) return;
     rated.add(key);
-    await prisma.rating.create({ data: { userId, movieId, score, watchedOn: at, createdAt: at } });
+    // updatedAt explicitly too: otherwise every seeded rating looks "just changed" (feeds sort by it).
+    await prisma.rating.create({
+      data: { userId, movieId, score, watchedOn: at, createdAt: at, updatedAt: at },
+    });
     touched.add(movieId);
   }
   async function addReview(
@@ -233,8 +237,9 @@ async function main() {
     hasSpoilers: boolean,
     at: Date,
   ) {
+    const postedAt = new Date(at.getTime() + 3_600_000); // an hour after watching, still in the past
     const review = await prisma.review.create({
-      data: { userId, movieId, body, hasSpoilers, createdAt: new Date(at.getTime() + 3_600_000) },
+      data: { userId, movieId, body, hasSpoilers, createdAt: postedAt, updatedAt: postedAt },
     });
     reviewIds.push({ id: review.id, authorId: userId });
     touched.add(movieId);
@@ -298,8 +303,15 @@ async function main() {
     await prisma.reviewLike.createMany({
       data: likers.map((u) => ({ userId: u.id, reviewId: review.id })),
     });
-    await prisma.review.update({ where: { id: review.id }, data: { likeCount: likers.length } });
+    // Raw SQL so the like count does not bump updatedAt (which would read as "edited").
+    await prisma.$executeRaw`UPDATE "reviews" SET "likeCount" = ${likers.length} WHERE "id" = ${review.id}::uuid`;
   }
+
+  // Prisma always stamps @updatedAt with "now" on create; backdate it to match createdAt,
+  // so seeded ratings and reviews don't look freshly changed or edited.
+  const demoIds = users.map((u) => u.id);
+  await prisma.$executeRaw`UPDATE "ratings" SET "updatedAt" = "createdAt" WHERE "userId" = ANY(${demoIds}::uuid[])`;
+  await prisma.$executeRaw`UPDATE "reviews" SET "updatedAt" = "createdAt" WHERE "userId" = ANY(${demoIds}::uuid[])`;
 
   console.log("Recomputing community scores…");
   for (const movieId of touched) {
