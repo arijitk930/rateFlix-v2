@@ -45,6 +45,10 @@ function isActive(pathname: string, href: string) {
 
 export function SiteNav() {
   const pathname = usePathname();
+  // The tab that was just clicked counts as active straight away; the URL (and so
+  // pathname) only changes once the page has loaded. Dropped as soon as it catches up.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
+  const shownPath = clicked && clicked.from === pathname ? clicked.href : pathname;
   const { data: me } = useMe();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -106,15 +110,26 @@ export function SiteNav() {
           <LayoutGroup>
             <ul className="hidden items-center gap-0.5 md:flex">
               {links.map((link) => {
-                const active = isActive(pathname, link.href);
+                const active = isActive(shownPath, link.href);
                 return (
                   <li key={link.href} className="relative">
                     <Link
                       href={link.href}
                       aria-current={active ? "page" : undefined}
+                      onClick={(event) => {
+                        // A new tab or window doesn't change this page, so don't move the pill.
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                          return;
+                        setClicked({ href: link.href, from: pathname });
+                      }}
                       className={cn(
-                        "relative z-10 block rounded-full px-3.5 py-2 text-sm transition-colors",
-                        active ? "text-background" : "text-muted-foreground hover:text-foreground",
+                        "relative z-10 block rounded-full px-3.5 py-2 text-sm",
+                        // The label's colour has to flip in step with the pill, not on its own clock:
+                        // the tab being left lets go of its dark-on-white text at once, and the tab
+                        // being reached keeps its light text until the pill has arrived under it.
+                        active
+                          ? "text-background transition-colors delay-100 duration-200"
+                          : "text-muted-foreground hover:text-foreground transition-colors duration-100",
                       )}
                     >
                       {link.label}
@@ -123,7 +138,7 @@ export function SiteNav() {
                       <motion.span
                         layoutId="nav-pill"
                         className="bg-foreground absolute inset-0 rounded-full"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        transition={{ type: "spring", stiffness: 520, damping: 38 }}
                       />
                     )}
                   </li>
