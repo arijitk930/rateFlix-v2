@@ -9,12 +9,19 @@ export function TrailerDialog({
   youtubeKey,
   title,
   children,
+  onOpenChange,
 }: {
   youtubeKey: string;
   title: string;
   children?: ReactNode;
+  /** Called when the trailer opens or closes (lets a parent pause its own motion). */
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  function setOpen(next: boolean) {
+    setOpenState(next);
+    onOpenChange?.(next);
+  }
   return (
     <>
       <span onClick={() => setOpen(true)} className="contents">

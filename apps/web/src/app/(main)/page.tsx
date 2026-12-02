@@ -8,7 +8,7 @@ import { TrailersSection } from "@/features/home/trailers-section";
 import type { MovieDetail } from "@rateflix/shared";
 import { getMovie, getMovieList, getRecentReviews, getTrailers } from "@/lib/data/catalog";
 
-const HERO_SLIDES = 5;
+const HERO_SLIDES = 8;
 
 function toHeroSlide(movie: MovieDetail): HeroSlide {
   return {
@@ -17,7 +17,8 @@ function toHeroSlide(movie: MovieDetail): HeroSlide {
     overview: movie.overview,
     backdropPath: movie.backdropPath,
     posterPath: movie.posterPath,
-    voteAverage: movie.voteAverage,
+    // Unreleased films have no votes; show no score rather than 0.0.
+    voteAverage: movie.voteCount > 0 ? movie.voteAverage : null,
     year: movie.year,
     runtime: movie.runtime,
     genres: movie.genres.map((g) => g.name),

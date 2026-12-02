@@ -28,14 +28,17 @@ export interface HeroSlide {
   overview: string;
   backdropPath: string | null;
   posterPath: string | null;
-  voteAverage: number;
+  /** null when nobody has voted yet (unreleased films), so we don't show a fake 0.0. */
+  voteAverage: number | null;
   year: number | null;
   runtime: number | null;
   genres: string[];
   trailerKey: string | null;
 }
 
-const SLIDE_MS = 8_000;
+const SLIDE_MS = 6_000;
+/** Posters shown in the large-screen queue. */
+const QUEUE_LENGTH = 5;
 const FADE_S = 1.1;
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -60,7 +63,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0]));
   const [userPaused, setUserPaused] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [trailerOpen, setTrailerOpen] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
@@ -69,7 +72,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
   const onScreen = useInView(sectionRef, { amount: 0.35 });
 
   const autoplay = !reduceMotion && count > 1;
-  const running = autoplay && !userPaused && !hovering && !focusWithin && tabVisible && onScreen;
+  const running = autoplay && !userPaused && !trailerOpen && !focusWithin && tabVisible && onScreen;
 
   /** Show a slide, and make sure it and the one after it have their images mounted. */
   const goTo = useCallback(
@@ -80,6 +83,11 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
     },
     [count],
   );
+
+  /** Mount a slide's backdrop ahead of time so jumping to it never flashes empty. */
+  const preload = useCallback((index: number) => {
+    setSeen((previous) => (previous.has(index) ? previous : new Set(previous).add(index)));
+  }, []);
 
   // Start loading the second backdrop shortly after the first paint, off the critical path.
   useEffect(() => {
@@ -120,12 +128,13 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
       aria-roledescription="carousel"
       aria-label="Trending films"
       onKeyDown={onKeyDown}
-      onPointerEnter={(event) => event.pointerType === "mouse" && setHovering(true)}
-      onPointerLeave={() => setHovering(false)}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (swipeStart.current = null)}
-      onFocusCapture={() => setFocusWithin(true)}
+      // Keyboard focus pauses (someone is navigating); a mouse click leaving focus on a button must not.
+      onFocusCapture={(event) => {
+        if ((event.target as HTMLElement).matches(":focus-visible")) setFocusWithin(true);
+      }}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setFocusWithin(false);
@@ -199,12 +208,14 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                 className="animate-rise text-foreground/80 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"
                 style={step(2)}
               >
-                <ScoreBadge
-                  score={slide.voteAverage}
-                  variant="dot"
-                  label="TMDB score"
-                  className="text-base"
-                />
+                {slide.voteAverage !== null && (
+                  <ScoreBadge
+                    score={slide.voteAverage}
+                    variant="dot"
+                    label="TMDB score"
+                    className="text-base"
+                  />
+                )}
                 {meta.map((item) => (
                   <span key={String(item)} className="tabular">
                     {item}
@@ -227,7 +238,11 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
                   Rate this film
                 </Link>
                 {slide.trailerKey && (
-                  <TrailerDialog youtubeKey={slide.trailerKey} title={slide.title} />
+                  <TrailerDialog
+                    youtubeKey={slide.trailerKey}
+                    title={slide.title}
+                    onOpenChange={setTrailerOpen}
+                  />
                 )}
               </div>
             </motion.div>
@@ -241,6 +256,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
             autoplay={autoplay}
             running={running}
             onSelect={goTo}
+            onPreload={preload}
             onNext={() => goTo(active + 1)}
           />
         )}
@@ -305,8 +321,15 @@ function Backdrop({
 }
 
 /**
- * Poster strip on large screens, story-style bars on small ones. The active
- * item's bar fills over the slide duration and, when it ends, asks for the next slide.
+ * Navigation for the carousel.
+ *
+ * Large screens: a rolling queue of posters. The playing film is always first and
+ * each time it advances the strip glides left, so the next films are always lined
+ * up after it and the one that just played rejoins the end. There is no jump back
+ * to the start. Small screens: one thin bar per film (story style).
+ *
+ * The active item's bar fills over the slide duration and, when it ends, asks for
+ * the next slide.
  */
 function Indicators({
   slides,
@@ -314,6 +337,7 @@ function Indicators({
   autoplay,
   running,
   onSelect,
+  onPreload,
   onNext,
 }: {
   slides: HeroSlide[];
@@ -321,64 +345,103 @@ function Indicators({
   autoplay: boolean;
   running: boolean;
   onSelect: (index: number) => void;
+  onPreload: (index: number) => void;
   onNext: () => void;
 }) {
-  function onProgressEnd(event: AnimationEvent) {
-    if (event.target === event.currentTarget) onNext();
+  const count = slides.length;
+  const queue = Array.from({ length: Math.min(QUEUE_LENGTH, count) }, (_, offset) => ({
+    slide: slides[(active + offset) % count]!,
+    index: (active + offset) % count,
+  }));
+
+  function progress(slide: HeroSlide) {
+    if (!autoplay) return <span className="block h-full w-full rounded-full bg-white" />;
+    return (
+      <span
+        key={slide.id}
+        className="hero-progress block h-full w-full rounded-full bg-white"
+        style={
+          {
+            "--hero-slide-ms": `${SLIDE_MS}ms`,
+            animationPlayState: running ? "running" : "paused",
+          } as CSSProperties
+        }
+        onAnimationEnd={(event: AnimationEvent) => {
+          if (event.target === event.currentTarget) onNext();
+        }}
+      />
+    );
   }
 
   return (
     <nav aria-label="Choose a film" className="lg:justify-self-end">
-      <ul className="flex gap-2 lg:gap-3">
-        {slides.map((slide, i) => {
-          const isActive = i === active;
-          const poster = tmdbImage(slide.posterPath, "w185");
+      {/* Large screens: rolling poster queue. */}
+      <ul className="relative hidden gap-3 lg:flex">
+        <AnimatePresence initial={false} mode="popLayout">
+          {queue.map(({ slide, index }, position) => {
+            const isActive = position === 0;
+            const poster = tmdbImage(slide.posterPath, "w185");
+            return (
+              <motion.li
+                key={slide.id}
+                layout
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -24 }}
+                transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelect(index)}
+                  onPointerEnter={() => onPreload(index)}
+                  onFocus={() => onPreload(index)}
+                  aria-label={`Show ${slide.title}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className="group block w-24 text-left"
+                >
+                  <span
+                    className={cn(
+                      "relative block aspect-[2/3] overflow-hidden rounded-[var(--radius-poster)] ring-1 transition-[opacity,box-shadow] duration-500",
+                      isActive
+                        ? "ring-white/70"
+                        : "opacity-55 ring-white/10 group-hover:opacity-100 group-hover:ring-white/40",
+                    )}
+                  >
+                    {poster && (
+                      <Image
+                        src={poster}
+                        alt=""
+                        fill
+                        sizes="96px"
+                        className="object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-105"
+                      />
+                    )}
+                  </span>
+                  <span className="mt-2.5 block h-1 overflow-hidden rounded-full bg-white/20">
+                    {isActive && progress(slide)}
+                  </span>
+                </button>
+              </motion.li>
+            );
+          })}
+        </AnimatePresence>
+      </ul>
+
+      {/* Small screens: one bar per film. */}
+      <ul className="flex gap-1.5 lg:hidden">
+        {slides.map((slide, index) => {
+          const isActive = index === active;
           return (
-            <li key={slide.id} className="flex-1 lg:flex-none">
+            <li key={slide.id} className="flex-1">
               <button
                 type="button"
-                onClick={() => onSelect(i)}
+                onClick={() => onSelect(index)}
                 aria-label={`Show ${slide.title}`}
                 aria-current={isActive ? "true" : undefined}
-                className="group block w-full text-left lg:w-24"
+                className="block w-full py-2.5"
               >
-                <span
-                  className={cn(
-                    "relative hidden aspect-[2/3] overflow-hidden rounded-[var(--radius-poster)] ring-1 transition-all duration-500 lg:block",
-                    isActive
-                      ? "ring-white/70"
-                      : "opacity-55 ring-white/10 group-hover:opacity-100 group-hover:ring-white/40",
-                  )}
-                >
-                  {poster && (
-                    <Image
-                      src={poster}
-                      alt=""
-                      fill
-                      sizes="96px"
-                      className="object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-105"
-                    />
-                  )}
-                </span>
-                <span className="block py-2.5 lg:pb-0 lg:pt-2.5">
-                  <span className="block h-1 overflow-hidden rounded-full bg-white/20">
-                    {isActive &&
-                      (autoplay ? (
-                        <span
-                          key={slide.id}
-                          className="hero-progress block h-full w-full rounded-full bg-white"
-                          style={
-                            {
-                              "--hero-slide-ms": `${SLIDE_MS}ms`,
-                              animationPlayState: running ? "running" : "paused",
-                            } as CSSProperties
-                          }
-                          onAnimationEnd={onProgressEnd}
-                        />
-                      ) : (
-                        <span className="block h-full w-full rounded-full bg-white" />
-                      ))}
-                  </span>
+                <span className="block h-1 overflow-hidden rounded-full bg-white/20">
+                  {isActive && progress(slide)}
                 </span>
               </button>
             </li>
