@@ -2,10 +2,28 @@ import { Suspense, ViewTransition } from "react";
 import { firstAppearances, MovieShelf } from "@/components/movie/movie-shelf";
 import { Reveal } from "@/components/ui-extra/reveal";
 import { CommunitySection } from "@/features/home/community-section";
-import { Hero } from "@/features/home/hero";
+import { Hero, type HeroSlide } from "@/features/home/hero";
 import { PersonalRow } from "@/features/home/personal-row";
 import { TrailersSection } from "@/features/home/trailers-section";
+import type { MovieDetail } from "@rateflix/shared";
 import { getMovie, getMovieList, getRecentReviews, getTrailers } from "@/lib/data/catalog";
+
+const HERO_SLIDES = 5;
+
+function toHeroSlide(movie: MovieDetail): HeroSlide {
+  return {
+    id: movie.id,
+    title: movie.title,
+    overview: movie.overview,
+    backdropPath: movie.backdropPath,
+    posterPath: movie.posterPath,
+    voteAverage: movie.voteAverage,
+    year: movie.year,
+    runtime: movie.runtime,
+    genres: movie.genres.map((g) => g.name),
+    trailerKey: movie.trailer?.key ?? null,
+  };
+}
 
 export default async function HomePage() {
   const [trending, popular, topRated, upcoming, trailers, reviews] = await Promise.all([
@@ -17,21 +35,22 @@ export default async function HomePage() {
     getRecentReviews(6).catch(() => ({ items: [], nextCursor: null })),
   ]);
 
-  const featured = trending.results.find((m) => m.backdropPath) ?? trending.results[0];
-  const hero = featured ? await getMovie(featured.id) : null;
-  const upNext = trending.results.filter((m) => m.id !== featured?.id && m.posterPath).slice(0, 3);
+  // The hero rotates through the top trending films that have a backdrop. Details come
+  // from the cache in parallel; a film whose details fail is just skipped.
+  const heroCandidates = trending.results.filter((m) => m.backdropPath).slice(0, HERO_SLIDES);
+  const details = await Promise.all(heroCandidates.map((m) => getMovie(m.id).catch(() => null)));
+  const slides = details.flatMap((movie) => (movie ? [toHeroSlide(movie)] : []));
 
   const [popularMorph, topMorph, upcomingMorph] = firstAppearances(
-    // The hero film already appears above; keep its morph name unique.
-    popular.results.filter((m) => m.id !== hero?.id),
-    topRated.results.filter((m) => m.id !== hero?.id),
-    upcoming.results.filter((m) => m.id !== hero?.id),
+    popular.results,
+    topRated.results,
+    upcoming.results,
   );
 
   return (
     <ViewTransition enter="page" exit="page" default="none">
       <div className="space-y-16 pb-8 md:space-y-20">
-        {hero && <Hero movie={hero} upNext={upNext} />}
+        {slides.length > 0 && <Hero slides={slides} />}
         <Suspense fallback={null}>
           <PersonalRow />
         </Suspense>

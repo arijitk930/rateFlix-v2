@@ -510,3 +510,27 @@ html[data-intro="playing"] .animate-rise {
     transform: translateX(100%);
   }
 }
+
+/* ───────────────────────── Hero carousel progress ─────────────────────────
+   The active slide's bar fills over the slide duration; its animationend moves
+   to the next slide, so pausing the animation pauses the carousel exactly.
+   (--hero-slide-ms is set inline from the component's constant.) */
+
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-progress {
+  transform-origin: left;
+  animation: hero-progress var(--hero-slide-ms, 8000ms) linear both;
+}
+
+/* During the first-visit intro the curtains hide the hero; start counting after they open. */
+html[data-intro="playing"] .hero-progress {
+  animation-delay: 2300ms;
+}
