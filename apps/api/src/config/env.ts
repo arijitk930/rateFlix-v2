@@ -46,6 +46,13 @@ const EnvSchema = z.object({
   RESEND_API_KEY: optional,
   EMAIL_FROM: z.string().default("RateFlix <onboarding@resend.dev>"),
 
+  // AI (Groq). Without a key, AI features report themselves as unavailable.
+  GROQ_API_KEY: optional,
+  /** Used where writing quality shows (review summaries). */
+  GROQ_MODEL_QUALITY: z.string().default("openai/gpt-oss-120b"),
+  /** Used for quick structured tasks (search parsing, spoiler checks). */
+  GROQ_MODEL_FAST: z.string().default("openai/gpt-oss-20b"),
+
   // Images (Cloudinary). Without it, avatar upload responds 503.
   CLOUDINARY_URL: optional,
 });

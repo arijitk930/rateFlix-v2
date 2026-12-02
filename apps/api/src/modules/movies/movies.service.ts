@@ -93,6 +93,39 @@ export function discoverMovies({ genre, year, sort, page }: DiscoverQuery): Prom
   );
 }
 
+export interface DiscoverCriteria {
+  genreIds: number[];
+  /** true: films in every genre (AND); false: in any of them (OR). */
+  matchAllGenres: boolean;
+  yearFrom: number | null;
+  yearTo: number | null;
+  sort: DiscoverQuery["sort"];
+}
+
+/** Discover with several genres and a year range (used by natural-language search). */
+export function discoverByCriteria(criteria: DiscoverCriteria): Promise<MoviePage> {
+  const { genreIds, matchAllGenres, yearFrom, yearTo, sort } = criteria;
+  const genres = [...genreIds].sort((a, b) => a - b).join(matchAllGenres ? "," : "|");
+  const key = `discover-criteria:${genres}:${yearFrom ?? ""}:${yearTo ?? ""}:${sort}`;
+  return cached(key, TTL.hours(1), async () => {
+    const sortParams = discoverSortParams(sort);
+    return toPaged(
+      await tmdbGet<ListPage>("/discover/movie", {
+        ...sortParams,
+        with_genres: genres || undefined,
+        "primary_release_date.gte": yearFrom ? `${yearFrom}-01-01` : undefined,
+        // "latest" already caps at today; otherwise cap at the end of yearTo.
+        ...(yearTo && { "primary_release_date.lte": `${yearTo}-12-31` }),
+        // Popular-but-tiny films make poor picks; ask for some audience.
+        "vote_count.gte": "vote_count.gte" in sortParams ? sortParams["vote_count.gte"] : 50,
+        include_adult: false,
+        include_video: false,
+        page: 1,
+      }),
+    );
+  });
+}
+
 export function getGenres(): Promise<Genre[]> {
   return cached("genres", TTL.hours(24), async () => {
     const res = await tmdbGet<{ genres: TmdbGenre[] }>("/genre/movie/list");

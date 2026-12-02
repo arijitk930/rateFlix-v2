@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { aiRouter } from "./modules/ai/ai.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { followsRouter } from "./modules/follows/follows.routes";
 import { healthRouter } from "./modules/health/health.routes";
@@ -15,6 +16,7 @@ apiRouter.use("/auth", authRouter);
 
 // Social routes use full paths (/movies/:id/rating, /users/:username/reviews, …)
 // and are registered before the generic /movies/:id and /users/:username routes.
+apiRouter.use(aiRouter);
 apiRouter.use(ratingsRouter);
 apiRouter.use(reviewsRouter);
 apiRouter.use(followsRouter);

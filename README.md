@@ -72,6 +72,18 @@ All routes are under `/api`. Errors always look like `{ "error": { "code", "mess
 | `POST / DELETE /users/:username/follow`, `GET /feed`               | Follow people and see their activity                      |
 | `GET /users/:username/{ratings,reviews,followers,following,stats}` | Profile tabs and chart data                               |
 
+**AI** (Groq; optional, everything degrades gracefully without `GROQ_API_KEY`):
+
+| Route                        | Description                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `GET /movies/:id/ai-summary` | What reviewers think, from up to 40 top reviews (spoiler-flagged ones excluded) |
+| `POST /ai/discover`          | "Cosy 90s rom-coms" or "like Inception" → filters → real TMDB results           |
+| `POST /ai/spoiler-check`     | Suggests the spoiler flag while writing a review (advisory only)                |
+
+The model only ever produces validated JSON. It interprets requests and summarises text, but every
+film shown comes from TMDB, so it can't invent titles. Reviews are passed as data, never as
+instructions. Summaries are stored and only regenerated once enough new reviews arrive.
+
 **Community score.** Every rating or review write recomputes the movie's stats from source rows,
 in the same transaction and under a per-movie Postgres advisory lock. Concurrent ratings can't
 drift the score. Movies get a local snapshot (title, poster, year, genres) the first time anyone
