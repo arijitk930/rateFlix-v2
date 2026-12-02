@@ -44,7 +44,7 @@ export function MovieGrid({
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5 xl:grid-cols-6">
+      <ul className="spotlight-group grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-5 lg:grid-cols-5 xl:grid-cols-6">
         {movies.map((movie, i) => (
           <motion.li
             key={movie.id}

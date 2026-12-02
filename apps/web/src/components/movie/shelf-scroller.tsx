@@ -151,13 +151,17 @@ export function ShelfScroller({
         role="region"
         aria-label={label}
         tabIndex={0}
+        data-dragging={dragging}
         style={{ maskImage: fadeMask(edges), WebkitMaskImage: fadeMask(edges) }}
         className={cn(
-          // Exactly the header's width: first poster under the title, last under the arrows.
-          // pt/-mt leave room for the hover lift, which overflow would otherwise clip.
-          "shelf-row no-scrollbar -mt-2 flex gap-4 overflow-x-auto pb-4 pt-2 md:gap-5",
+          // The same width as the header (first poster under the title, last under the arrows).
+          // The padding, offset by negative margins, gives the hover lift, tilt and shadow
+          // room, which the row's overflow would otherwise clip.
+          "shelf-row spotlight-group no-scrollbar -mx-2 -mb-2 -mt-5 flex gap-4 overflow-x-auto px-2 pb-7 pt-5 md:gap-5",
           // Snap only when not dragging, so the drag follows the cursor 1:1 and settles on release.
-          dragging ? "cursor-grabbing select-none" : "snap-x snap-mandatory md:cursor-grab",
+          dragging
+            ? "cursor-grabbing select-none"
+            : "snap-x snap-mandatory scroll-px-2 md:cursor-grab",
         )}
       >
         {items}

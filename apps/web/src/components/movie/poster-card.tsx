@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { cn } from "@/lib/utils";
 import { PosterImage } from "./poster-image";
+import { PosterTilt } from "./poster-tilt";
 import { ScoreBadge } from "./score-badge";
 
 export interface PosterCardMovie {
@@ -41,9 +42,12 @@ export function PosterCard({
   return (
     <Link
       href={`/movie/${movie.id}`}
-      className={cn("group block rounded-[var(--radius-poster)] outline-offset-4", className)}
+      className={cn(
+        "poster-card group block rounded-[var(--radius-poster)] outline-offset-4",
+        className,
+      )}
     >
-      <div className="relative transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-1.5">
+      <PosterTilt>
         {morph ? (
           <ViewTransition name={`poster-${movie.id}`} share="poster-morph" default="none">
             {poster}
@@ -73,11 +77,7 @@ export function PosterCard({
             <BookmarkCheck className="size-3.5" aria-label="In your watchlist" />
           </span>
         ) : null}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[var(--radius-poster)] opacity-0 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.6)] transition-opacity duration-500 group-hover:opacity-100"
-        />
-      </div>
+      </PosterTilt>
       <div className="mt-3 space-y-0.5 pr-2">
         <p className="text-foreground/90 group-hover:text-foreground line-clamp-1 font-medium leading-snug transition-colors">
           {movie.title}
