@@ -10,6 +10,7 @@ import { ShelfScroller } from "@/components/movie/shelf-scroller";
 import { TrailerDialog } from "@/components/movie/trailer-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/ui-extra/reveal";
+import { AiSummary } from "@/features/ai/ai-summary";
 import { MovieReviews } from "@/features/movie/movie-reviews";
 import { MyMoviePanel } from "@/features/movie/my-movie-panel";
 import { ScorePair } from "@/features/movie/score-pair";
@@ -108,6 +109,9 @@ async function MovieContent({ params }: Pick<PageProps<"/movie/[id]">, "params">
           )}
           {/* The shelf has its own scroll-reveal, so no extra Reveal wrapper. */}
           <Cast movie={movie} />
+          <Reveal>
+            <AiSummary movieId={movie.id} />
+          </Reveal>
           <Reveal>
             <MovieReviews movieId={movie.id} initialTop={reviews} />
           </Reveal>

@@ -9,6 +9,7 @@ import { FormError } from "@/components/form/field";
 import { SpoilerText } from "@/components/review/spoiler-text";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { SpoilerHint } from "@/features/ai/spoiler-hint";
 import { useCreateReview, useDeleteReview, useUpdateReview } from "@/features/social/hooks";
 import { ApiRequestError } from "@/lib/api/errors";
 
@@ -95,6 +96,7 @@ function ReviewForm({
     defaultValues: { body: review?.body ?? "", hasSpoilers: review?.hasSpoilers ?? false },
   });
   const body = useWatch({ control: form.control, name: "body" }) ?? "";
+  const hasSpoilers = useWatch({ control: form.control, name: "hasSpoilers" }) ?? false;
   const pending = create.isPending || update.isPending;
 
   const onSubmit = form.handleSubmit((values) => {
@@ -145,6 +147,12 @@ function ReviewForm({
         )}
       </AnimatePresence>
       <FormError message={formError} />
+      <SpoilerHint
+        movieId={movieId}
+        body={body}
+        flagged={hasSpoilers}
+        onFlag={() => form.setValue("hasSpoilers", true, { shouldDirty: true })}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="text-muted-foreground flex items-center gap-2 text-sm">
           <Controller

@@ -32,6 +32,7 @@ import { Logo } from "./logo";
 const PUBLIC_LINKS = [
   { href: "/", label: "Discover" },
   { href: "/browse", label: "Browse" },
+  { href: "/ask", label: "Ask" },
 ];
 const MEMBER_LINKS = [
   { href: "/feed", label: "Feed" },

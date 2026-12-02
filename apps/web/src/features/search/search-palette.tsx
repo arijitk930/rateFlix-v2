@@ -4,7 +4,16 @@ import type { MovieSummary, Paged } from "@rateflix/shared";
 import { tmdbImage } from "@rateflix/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
-import { ArrowRight, Bookmark, Compass, CornerDownLeft, Film, Search, Trophy } from "lucide-react";
+import {
+  ArrowRight,
+  Bookmark,
+  Compass,
+  CornerDownLeft,
+  Film,
+  Search,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -162,6 +171,19 @@ export function SearchPalette({
                     </IconTile>
                     <span className="flex-1">
                       See all results for <span className="font-medium">“{q}”</span>
+                    </span>
+                    <ArrowRight className="text-muted-foreground size-4 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
+                  </Command.Item>
+                  <Command.Item
+                    value="__ask"
+                    onSelect={() => go(`/ask?q=${encodeURIComponent(q)}`)}
+                    className={ITEM}
+                  >
+                    <IconTile>
+                      <Sparkles className="size-4" />
+                    </IconTile>
+                    <span className="flex-1">
+                      Ask for films like <span className="font-medium">“{q}”</span>
                     </span>
                     <ArrowRight className="text-muted-foreground size-4 opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
                   </Command.Item>
