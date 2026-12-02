@@ -331,7 +331,10 @@
 /* Starts below the floating nav (16px top + 56px pill + 16px gap = 88px),
    inset from the window edges with rounded corners, like a cinema screen. */
 @utility hero-screen {
-  margin: 5.5rem 0.75rem 0;
+  /* Top and sides only: the bottom margin belongs to the page (space-y-*),
+     which spaces sections with margin-bottom. */
+  margin-top: 5.5rem;
+  margin-inline: 0.75rem;
   border-radius: var(--radius-3xl);
   @media (width >= 48rem) {
     margin-inline: 1rem;
