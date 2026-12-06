@@ -3,6 +3,10 @@ import { API_URL } from "../env";
 import { ApiRequestError } from "./errors";
 
 const RETRY_DELAYS_MS = [250, 750];
+// A free-tier host can take up to a minute to wake from sleep; bound each attempt
+// so a hung request fails instead of waiting indefinitely.
+const REQUEST_TIMEOUT_MS = 45_000;
+const GATEWAY_STATUSES = new Set([502, 503, 504]);
 
 /** Connection-level failures (API restarting, waking up): worth a quick retry. */
 function isConnectionError(err: unknown) {
@@ -16,17 +20,25 @@ function isConnectionError(err: unknown) {
  * this in "use cache" functions (see lib/data). Never forwards cookies, so a
  * cached result can't leak one user's data to another.
  *
- * Retries twice on connection errors only (never on HTTP errors), so a brief
- * API restart or cold start doesn't turn into an error page.
+ * Retries twice on connection errors and gateway errors (502/503/504, which a
+ * host's proxy returns while the API wakes up), never on other HTTP errors, so
+ * a brief API restart or cold start doesn't turn into an error page.
  */
 export async function apiGet<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
+    const delay = RETRY_DELAYS_MS[attempt];
     let res: Response;
     try {
-      res = await fetch(`${API_URL}/api${path}`, { headers: { Accept: "application/json" } });
+      res = await fetch(`${API_URL}/api${path}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
     } catch (err) {
-      const delay = RETRY_DELAYS_MS[attempt];
       if (delay === undefined || !isConnectionError(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      continue;
+    }
+    if (GATEWAY_STATUSES.has(res.status) && delay !== undefined) {
       await new Promise((resolve) => setTimeout(resolve, delay));
       continue;
     }

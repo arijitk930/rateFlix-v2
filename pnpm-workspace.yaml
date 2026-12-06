@@ -11,3 +11,7 @@ onlyBuiltDependencies:
 
 ignoredBuiltDependencies:
   - unrs-resolver
+
+# Patched ReDoS in effect (GHSA-7589-6fvf-x4pw); only reached through the Prisma CLI config loader
+overrides:
+  effect: ">=3.22.1 <4"

@@ -1,0 +1,37 @@
+# Render Blueprint: deploys the Express API on the free plan.
+# The web app is deployed separately (Vercel); see README "Deployment".
+services:
+  - type: web
+    name: rateflix-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @rateflix/api build
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      # Secrets: set these in the Render dashboard (sync: false keeps them out of git).
+      - key: DATABASE_URL # Neon pooled URL
+        sync: false
+      - key: DIRECT_URL # Neon direct URL (used by migrations)
+        sync: false
+      - key: TMDB_API_KEY
+        sync: false
+      - key: JWT_ACCESS_SECRET # 32+ random chars
+        sync: false
+      - key: APP_URL # the deployed web URL, e.g. https://your-app.vercel.app
+        sync: false
+      - key: WEB_ORIGIN # same as APP_URL
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

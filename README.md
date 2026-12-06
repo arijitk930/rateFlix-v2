@@ -159,6 +159,17 @@ Everything else responds to what you do, and `prefers-reduced-motion` turns anim
 | `/watchlist`, `/feed`, `/settings`                                            | Signed-in pages                                                 |
 | `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` | Accounts                                                        |
 
+## Deployment (free tier)
+
+- **API → Render.** Create a Blueprint from [render.yaml](render.yaml) and fill in the secrets it lists
+  (`DATABASE_URL`, `DIRECT_URL`, `TMDB_API_KEY`, `JWT_ACCESS_SECRET`, `APP_URL`, `WEB_ORIGIN`, plus the
+  optional Cloudinary, Groq and Resend values). Free services sleep after ~15 minutes idle, so ping
+  `/api/health` every 10 minutes from an uptime monitor to keep the first visit fast.
+- **Web → Vercel.** Root directory `apps/web`. Set `API_URL` (the Render URL) **before the first build**,
+  because the `/api/*` rewrite is fixed at build time, and `NEXT_PUBLIC_SITE_URL` (the Vercel URL).
+- **Migrations.** Run `pnpm --filter @rateflix/api db:deploy` against the Neon database whenever the
+  schema changes.
+
 ## Scripts
 
 | Command          | What it does                    |
