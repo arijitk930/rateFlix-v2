@@ -25,6 +25,14 @@ const EnvSchema = z.object({
         .filter(Boolean),
     ),
 
+  /**
+   * How many reverse proxies sit in front of the API (Express "trust proxy").
+   * Rate limiting keys on the client IP, which is only correct when this matches
+   * the real number of hops: too low and visitors share a bucket (a proxy's IP),
+   * too high and clients can spoof X-Forwarded-For.
+   */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+
   /** Neon pooled connection string (host contains "-pooler"). */
   DATABASE_URL: z
     .string()

@@ -13,8 +13,9 @@ export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
-  // Behind exactly one proxy in prod (Railway/Render, then the Next.js rewrite).
-  app.set("trust proxy", 1);
+  // Number of reverse proxies in front of the API; see TRUST_PROXY_HOPS in config/env.ts.
+  // Production logs (morgan) show the IP the rate limiter sees, so the right value can be checked there.
+  app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
   app.use(helmet());
   app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
